@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>TBBabyLearn – Learn, Play & Grow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFFBEA;
+  --cream-2:#FFF3D6;
+  --purple:#6C5CE7;
+  --purple-dark:#5643D1;
+  --coral:#FF6B6B;
+  --coral-dark:#F0504F;
+  --sun:#FFC93C;
+  --leaf:#3FC97A;
+  --sky:#3FC1E0;
+  --pink:#FF8FB1;
+  --ink:#3B3355;
+  --ink-soft:#6b6285;
+  --white:#FFFFFF;
+  --radius-lg:28px;
+  --radius-md:18px;
+  --radius-sm:12px;
+  --shadow-soft: 0 10px 24px rgba(108,92,231,0.16);
+  --shadow-pop: 0 6px 0 rgba(0,0,0,0.12);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Quicksand',sans-serif;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(255,201,60,0.35), transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(63,193,224,0.28), transparent 42%),
+    radial-gradient(circle at 15% 90%, rgba(255,143,177,0.28), transparent 40%),
+    var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+h1,h2,h3,.display{font-family:'Baloo 2',cursive;}
+button{font-family:inherit;cursor:pointer;border:none;}
+button:focus-visible, .card:focus-visible, [tabindex]:focus-visible{
+  outline:4px solid var(--purple); outline-offset:3px;
+}
+img{max-width:100%;display:block;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,251,234,0.88);
+  backdrop-filter:blur(8px);
+  border-bottom:3px solid rgba(108,92,231,0.12);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;max-width:1180px;margin:0 auto;gap:12px;}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;padding:0;}
+.logo-mark{width:44px;height:44px;flex-shrink:0;}
+.logo-text{font-family:'Baloo 2';font-weight:800;font-size:1.35rem;color:var(--purple-dark);line-height:1;}
+.logo-text small{display:block;font-family:'Quicksand';font-weight:600;font-size:0.62rem;color:var(--ink-soft);letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;}
+.top-actions{display:flex;align-items:center;gap:10px;}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--white);border-radius:999px;padding:7px 13px;
+  font-weight:700;font-size:0.92rem;box-shadow:var(--shadow-soft);
+  color:var(--ink);
+}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;background:var(--white);
+  display:flex;align-items:center;justify-content:center;font-size:1.15rem;
+  box-shadow:var(--shadow-soft); transition:transform .15s ease;
+}
+.icon-btn:hover{transform:scale(1.08) rotate(-4deg);}
+.icon-btn.active{background:var(--leaf);color:white;}
+
+/* ---------- Nav pills (secondary) ---------- */
+.nav-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 14px;max-width:1180px;margin:0 auto;scrollbar-width:none;}
+.nav-scroll::-webkit-scrollbar{display:none;}
+.nav-pill{
+  flex-shrink:0;background:var(--white);border-radius:999px;padding:9px 16px;
+  font-weight:700;font-size:0.9rem;color:var(--ink-soft);
+  display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(59,51,85,0.06);
+  transition:all .15s ease;
+}
+.nav-pill.active{background:var(--purple);color:white;box-shadow:0 4px 0 var(--purple-dark);}
+.nav-pill:hover:not(.active){transform:translateY(-2px);}
+
+main{padding-bottom:60px;min-height:60vh;}
+.view{animation:fadeUp .35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- Section heading ---------- */
+.section-head{display:flex;align-items:center;gap:12px;margin:34px 0 18px;}
+.section-head h2{font-size:1.5rem;color:var(--purple-dark);margin:0;}
+.section-head .sub{color:var(--ink-soft);font-weight:600;font-size:0.92rem;margin-top:2px;}
+.emoji-badge{font-size:1.7rem;}
+
+/* ---------- Mascot (Foxy) ---------- */
+.mascot{position:relative;width:110px;height:110px;flex-shrink:0;}
+.mascot .ears{position:absolute;top:-14px;width:100%;}
+.mascot .ear{position:absolute;width:34px;height:40px;background:var(--coral);border-radius:50% 50% 20% 20%;}
+.mascot .ear.l{left:2px;transform:rotate(-18deg);}
+.mascot .ear.r{right:2px;transform:rotate(18deg);}
+.mascot .ear::after{content:'';position:absolute;inset:8px 8px 4px 8px;background:#FFE3D6;border-radius:50% 50% 20% 20%;}
+.mascot .head{position:absolute;top:16px;left:5px;width:100px;height:88px;background:var(--coral);border-radius:50% 50% 46% 46%;box-shadow:inset 0 -10px 14px rgba(0,0,0,0.06);}
+.mascot .face{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:64px;height:46px;background:#FFF3EA;border-radius:50% 50% 50% 50%;}
+.mascot .eye{position:absolute;top:14px;width:8px;height:10px;background:var(--ink);border-radius:50%;}
+.mascot .eye.l{left:14px;}
+.mascot .eye.r{right:14px;}
+.mascot .nose{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:10px;height:8px;background:var(--ink);border-radius:50% 50% 60% 60%;}
+.mascot .blush{position:absolute;bottom:14px;width:11px;height:7px;background:var(--pink);border-radius:50%;opacity:.8;}
+.mascot .blush.l{left:2px;}
+.mascot .blush.r{right:2px;}
+.mascot-idle{animation:mascotBob 2.6s ease-in-out infinite;}
+@keyframes mascotBob{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-6px) rotate(-2deg);}}
+.mascot-cheer{animation:mascotCheer .6s ease;}
+@keyframes mascotCheer{0%{transform:scale(1);}30%{transform:scale(1.18) rotate(6deg);}60%{transform:scale(0.95) rotate(-6deg);}100%{transform:scale(1);}}
+.speech-bubble{
+  position:relative;background:var(--white);border-radius:20px;padding:12px 18px;
+  font-weight:700;color:var(--ink);box-shadow:var(--shadow-soft);max-width:320px;
+}
+.speech-bubble::before{
+  content:'';position:absolute;left:-10px;top:24px;width:0;height:0;
+  border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:12px solid var(--white);
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;margin:18px 20px 0;padding:38px 30px;border-radius:36px;
+  background:linear-gradient(135deg, var(--purple) 0%, #8E7CF0 55%, var(--pink) 130%);
+  color:white;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255,255,255,0.22), transparent 40%),
+    radial-gradient(circle at 10% 85%, rgba(255,255,255,0.16), transparent 35%);
+}
+.hero-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;}
+.hero-copy{max-width:560px;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.22);padding:6px 14px;border-radius:999px;font-weight:700;font-size:0.85rem;margin-bottom:14px;}
+.hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:0 0 10px;line-height:1.05;}
+.hero p.tagline{font-size:1.15rem;font-weight:700;opacity:0.95;margin:0 0 22px;}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{
+  border-radius:999px;padding:14px 26px;font-weight:800;font-size:1rem;
+  transition:transform .12s ease, box-shadow .12s ease; display:inline-flex;align-items:center;gap:8px;
+}
+.btn:active{transform:translateY(3px);box-shadow:none !important;}
+.btn-primary{background:var(--sun);color:#5B3B00;box-shadow:0 6px 0 #D9A317;}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-ghost{background:rgba(255,255,255,0.2);color:white;box-shadow:0 6px 0 rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.4);}
+.btn-ghost:hover{transform:translateY(-2px);}
+.hero-mascot-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.hero-mascot-wrap .mascot{width:150px;height:150px;transform:scale(1.4) translate(3px,10px);}
+@media(max-width:640px){
+  .hero{margin:12px 12px 0;padding:26px 20px;border-radius:26px;}
+  .hero-inner{justify-content:center;text-align:center;}
+  .hero-copy{margin:0 auto;}
+  .hero-ctas{justify-content:center;}
+  .hero-mascot-wrap .mascot{width:110px;height:110px;transform:scale(1.1) translate(0,6px);}
+  .topbar-inner{flex-wrap:wrap;}
+  .logo-text{font-size:1.1rem;}
+  .chip{font-size:0.82rem;padding:6px 10px;}
+  .icon-btn{width:38px;height:38px;font-size:1rem;}
+  .section-head{gap:8px;}
+  .section-head h2{font-size:1.25rem;}
+}
+
+/* ---------- Cards / grids ---------- */
+.grid{display:grid;gap:16px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-6{grid-template-columns:repeat(6,1fr);}
+.grid-10{grid-template-columns:repeat(10,1fr);gap:8px;}
+@media(max-width:980px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:repeat(2,1fr);}.grid-6{grid-template-columns:repeat(4,1fr);}.grid-10{grid-template-columns:repeat(6,1fr);}}
+@media(max-width:560px){.grid-4,.grid-3{grid-template-columns:1fr 1fr;}.grid-6{grid-template-columns:repeat(3,1fr);}.grid-10{grid-template-columns:repeat(4,1fr);}}
+.tile-num{padding:10px 4px;}
+
+.mod-card{
+  background:var(--white);border-radius:var(--radius-lg);padding:22px;
+  box-shadow:var(--shadow-soft); text-align:left; position:relative; overflow:hidden;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.mod-card:hover{transform:translateY(-5px) rotate(-0.4deg);box-shadow:0 16px 30px rgba(108,92,231,0.22);}
+.mod-card .ic{font-size:2.4rem;margin-bottom:10px;display:inline-block;}
+.mod-card h3{margin:0 0 4px;font-size:1.15rem;color:var(--ink);}
+.mod-card p{margin:0;color:var(--ink-soft);font-size:0.88rem;font-weight:600;}
+.mod-card .tag{position:absolute;top:16px;right:16px;background:var(--cream-2);color:#A9740E;font-weight:800;font-size:0.7rem;padding:4px 9px;border-radius:999px;}
+
+.stat-card{background:var(--white);border-radius:var(--radius-md);padding:18px;box-shadow:var(--shadow-soft);text-align:center;}
+.stat-card .num{font-family:'Baloo 2';font-size:1.8rem;color:var(--purple-dark);}
+.stat-card .lbl{font-size:0.8rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+
+/* letter/number/vocab tiles */
+.tile{
+  background:var(--white);border-radius:20px;padding:16px 10px;text-align:center;
+  box-shadow:0 4px 0 rgba(59,51,85,0.08); position:relative;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.tile:hover{transform:translateY(-4px);box-shadow:0 10px 18px rgba(108,92,231,0.2);}
+.tile:active{transform:translateY(1px);}
+.tile .big{font-family:'Baloo 2';font-size:2.2rem;color:var(--purple-dark);line-height:1;}
+.tile .small{font-family:'Baloo 2';font-size:1.1rem;color:var(--ink-soft);}
+.tile .emo{font-size:2rem;margin:6px 0;}
+.tile .word{font-weight:800;font-size:0.85rem;color:var(--ink);}
+.tile.learned{background:linear-gradient(160deg,#FFFDF3,#FFF7DC);}
+.tile.learned::after{content:'⭐';position:absolute;top:6px;right:8px;font-size:0.9rem;}
+.tile-speaker{margin-top:6px;font-size:0.85rem;color:var(--sky);font-weight:800;}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.tab-btn{background:var(--white);padding:9px 16px;border-radius:999px;font-weight:800;color:var(--ink-soft);box-shadow:0 3px 0 rgba(0,0,0,0.06);}
+.tab-btn.active{background:var(--leaf);color:white;box-shadow:0 4px 0 #2A9C5C;}
+
+/* Progress bar */
+.progress-track{background:#EDE9FF;border-radius:999px;height:14px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--leaf),#7EE8A8);border-radius:999px;transition:width .5s ease;}
+
+/* Panels */
+.panel{background:var(--white);border-radius:var(--radius-lg);padding:26px;box-shadow:var(--shadow-soft);}
+
+/* Memory game */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:0 auto;}
+.mem-card{aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,var(--purple),#8E7CF0);display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:white;box-shadow:0 4px 0 var(--purple-dark);transition:transform .25s ease;user-select:none;}
+.mem-card.flipped,.mem-card.matched{background:var(--white);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,0.08);}
+.mem-card.matched{opacity:0.55;}
+
+/* Balloon game */
+.balloon-field{position:relative;height:420px;background:linear-gradient(180deg,#CFF3FF,#FFFBEA);border-radius:24px;overflow:hidden;}
+.balloon{position:absolute;bottom:-60px;width:56px;height:70px;border-radius:50% 50% 46% 46%;display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:1.1rem;box-shadow:inset -6px -6px 10px rgba(0,0,0,0.08);animation:floatUp linear forwards;}
+.balloon::after{content:'';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);width:2px;height:14px;background:rgba(0,0,0,0.2);}
+@keyframes floatUp{to{transform:translateY(-480px);}}
+
+/* Toast / confetti */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:white;padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.25);opacity:0;transition:all .3s ease;z-index:200;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;top:-20px;width:9px;height:14px;z-index:150;pointer-events:none;animation:confettiFall linear forwards;}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(540deg);opacity:0.4;}}
+
+/* badges */
+.badge{
+  background:var(--white);border-radius:20px;padding:18px;text-align:center;box-shadow:var(--shadow-soft);
+  opacity:0.4;filter:grayscale(0.6);
+}
+.badge.earned{opacity:1;filter:none;background:linear-gradient(160deg,#FFFDF3,#FFF3D6);}
+.badge .ic{font-size:2.4rem;}
+.badge h4{margin:8px 0 2px;font-size:0.95rem;}
+.badge p{margin:0;font-size:0.75rem;color:var(--ink-soft);font-weight:700;}
+
+/* Parent dashboard table */
+.dash-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px dashed #EEE8FF;}
+.dash-row:last-child{border-bottom:none;}
+.pin-gate{max-width:360px;margin:60px auto;text-align:center;}
+.pin-gate input{width:100%;padding:14px;border-radius:14px;border:3px solid #EEE8FF;font-size:1.4rem;text-align:center;letter-spacing:0.4em;font-weight:800;margin:14px 0;}
+
+footer{text-align:center;padding:30px 20px 50px;color:var(--ink-soft);font-weight:700;font-size:0.85rem;}
+
+/* quiz */
+.quiz-option{background:var(--white);border-radius:16px;padding:16px;font-weight:800;font-size:1.4rem;box-shadow:0 4px 0 rgba(0,0,0,0.07);width:100%;text-align:center;}
+.quiz-option.correct{background:#DFFBEA;box-shadow:0 4px 0 var(--leaf);}
+.quiz-option.wrong{background:#FFE3E3;box-shadow:0 4px 0 var(--coral);}
+
+.empty-note{color:var(--ink-soft);font-weight:700;text-align:center;padding:30px;}
+
+/* ---------- Login ---------- */
+.login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(255,201,60,0.35), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(63,193,224,0.3), transparent 42%),
+    radial-gradient(circle at 20% 90%, rgba(255,143,177,0.3), transparent 40%),
+    linear-gradient(160deg, var(--purple), #8E7CF0 60%, var(--pink) 130%);
+}
+.login-card{
+  background:var(--white);border-radius:32px;padding:38px 32px;max-width:400px;width:100%;
+  box-shadow:0 24px 50px rgba(0,0,0,0.25);text-align:center;
+}
+.login-card .mascot{margin:0 auto 6px;}
+.login-card h1{font-size:1.6rem;color:var(--purple-dark);margin:6px 0 2px;}
+.login-card .sub{color:var(--ink-soft);font-weight:700;font-size:0.9rem;margin-bottom:22px;}
+.field{text-align:left;margin-bottom:16px;}
+.field label{display:block;font-weight:800;font-size:0.85rem;color:var(--ink);margin-bottom:6px;}
+.field input{
+  width:100%;padding:13px 16px;border-radius:14px;border:3px solid #EEE8FF;font-size:1.05rem;
+  font-family:'Quicksand';font-weight:700;color:var(--ink);background:#FCFBFF;
+}
+.field input:focus{outline:none;border-color:var(--purple);}
+.field-hint{font-size:0.76rem;color:var(--ink-soft);font-weight:600;margin-top:5px;}
+.field-error{font-size:0.8rem;color:var(--coral-dark);font-weight:800;margin-top:6px;min-height:1em;}
+.login-btn{width:100%;margin-top:6px;justify-content:center;}
+.login-toggle{margin-top:18px;font-size:0.85rem;color:var(--ink-soft);font-weight:700;}
+.login-toggle button{background:none;color:var(--purple);font-weight:800;text-decoration:underline;padding:0;}
+.demo-note{margin-top:16px;background:#FFF3D6;border-radius:12px;padding:10px 14px;font-size:0.78rem;color:#8A6200;font-weight:700;}
+.hidden{display:none !important;}
+
+/* ---------- Drawing canvas ---------- */
+.draw-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--white);border-radius:20px;padding:14px 18px;box-shadow:var(--shadow-soft);margin-bottom:16px;}
+.swatch{width:30px;height:30px;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,0.1);border:3px solid white;outline:2px solid transparent;}
+.swatch.active{outline:3px solid var(--ink);}
+.canvas-wrap{background:var(--white);border-radius:24px;box-shadow:var(--shadow-soft);padding:14px;text-align:center;}
+#drawCanvas{background:#FEFEFE;border-radius:16px;border:3px dashed #E4DEFF;touch-action:none;width:100%;max-width:640px;height:420px;cursor:crosshair;}
+.draw-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.trace-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;}
+.trace-nav .big-letter{font-family:'Baloo 2';font-size:1.6rem;color:var(--purple-dark);min-width:60px;}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="mascot mascot-idle" id="loginMascot">
+      <div class="ears"><div class="ear l"></div><div class="ear r"></div></div>
+      <div class="head">
+        <div class="blush l"></div><div class="blush r"></div>
+        <div class="eye l"></div><div class="eye r"></div>
+        <div class="face"><div class="nose"></div></div>
+      </div>
+    </div>
+    <h1 id="loginTitle">Welcome Back!</h1>
+    <div class="sub">Sign in with a parent's mobile number to start learning</div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="field">
+        <label for="loginName">Child's / Parent's name</label>
+        <input id="loginName" type="text" placeholder="e.g. Aanya" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="loginMobile">Mobile number</label>
+        <input id="loginMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel">
+        <div class="field-hint">We'll use this to save your child's progress.</div>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="current-password">
+        <div class="field-hint">Demo password: <strong>12345</strong></div>
+      </div>
+      <div class="field-error" id="loginError"></div>
+      <button type="submit" class="btn btn-primary login-btn">🔐 Log In & Start Learning</button>
+    </form>
+    <div class="demo-note">🎈 Demo mode: any 10-digit mobile number works with password <strong>12345</strong></div>
+  </div>
+</div>
+
+<div class="topbar hidden" id="topbar">
+  <div class="topbar-inner">
+    <button class="logo" onclick="go('home')" aria-label="TBBabyLearn home">
+      <svg class="logo-mark" viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="#6C5CE7"/><circle cx="20" cy="24" r="6" fill="#FFC93C"/><circle cx="40" cy="24" r="6" fill="#FF6B6B"/><circle cx="30" cy="38" r="9" fill="#FFFBEA"/></svg>
+      <span class="logo-text">TBBabyLearn<small>Learn · Play · Grow</small></span>
+    </button>
+    <div class="top-actions">
+      <div class="chip">⭐ <span id="starCount">0</span></div>
+      <div class="chip">🪙 <span id="coinCount">0</span></div>
+      <button class="icon-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Toggle background music" title="Background music">🔇</button>
+      <button class="icon-btn" onclick="go('parent')" aria-label="Parent dashboard" title="Parent Dashboard">👪</button>
+      <button class="icon-btn" onclick="logout()" aria-label="Log out" title="Log out">🚪</button>
+    </div>
+  </div>
+  <div class="nav-scroll" id="navScroll"></div>
+</div>
+
+<main class="wrap hidden" id="app"></main>
+
+<footer class="hidden" id="siteFooter">Made with 💜 for curious little learners — TBBabyLearn</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============== STATE & PERSISTENCE ============== */
+const NAV = [
+  {id:'home', label:'🏠 Home'},
+  {id:'alphabet', label:'🔤 Alphabet'},
+  {id:'numbers', label:'🔢 Numbers'},
+  {id:'vocabulary', label:'🖼️ Vocabulary'},
+  {id:'draw', label:'✏️ Draw & Trace'},
+  {id:'stories', label:'📖 Moral Stories'},
+  {id:'english', label:'🗣️ English Learning'},
+  {id:'habits', label:'🪥 Good Habits'},
+  {id:'games', label:'🎮 Games'},
+  {id:'quiz', label:'📝 Quiz'},
+  {id:'rewards', label:'🏆 Rewards'},
+];
+
+let state = {
+  stars: 0, coins: 0,
+  learnedLetters: [], learnedNumbers: [], learnedVocab: [],
+  streak: 1, lastVisit: null,
+  quizBest: {}, gamesWon: 0,
+};
+
+const SESSION_KEY = 'tbbabylearn-session';
+let currentMobile = null;
+function progressKey(){ return 'tbbabylearn-progress:' + currentMobile; }
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(progressKey(), false);
+    if(res && res.value){
+      state = Object.assign(state, JSON.parse(res.value));
+    }
+  }catch(e){ /* first run for this account, nothing saved yet */ }
+  bumpStreak();
+  renderTop();
+}
+async function saveState(){
+  if(!currentMobile) return;
+  try{ await window.storage.set(progressKey(), JSON.stringify(state), false); }
+  catch(e){ console.warn('Save failed', e); }
+}
+
+/* ---------- Login / session ---------- */
+function validMobile(v){ return /^[0-9]{10}$/.test(v); }
+
+async function handleLogin(e){
+  e.preventDefault();
+  const name = document.getElementById('loginName').value.trim();
+  const mobile = document.getElementById('loginMobile').value.trim();
+  const pass = document.getElementById('loginPassword').value.trim();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+
+  if(!validMobile(mobile)){
+    errEl.textContent = 'Please enter a valid 10-digit mobile number.';
+    return false;
+  }
+  if(pass !== '12345'){
+    errEl.textContent = 'Incorrect password. Hint: it\'s 12345.';
+    return false;
+  }
+  currentMobile = mobile;
+  try{
+    await window.storage.set(SESSION_KEY, JSON.stringify({mobile, name}), false);
+  }catch(e){ /* session save is best-effort */ }
+  await enterApp();
+  return false;
+}
+
+async function tryAutoLogin(){
+  try{
+    const res = await window.storage.get(SESSION_KEY, false);
+    if(res && res.value){
+      const session = JSON.parse(res.value);
+      if(session && validMobile(session.mobile)){
+        currentMobile = session.mobile;
+        await enterApp();
+        return;
+      }
+    }
+  }catch(e){ /* no saved session, show login */ }
+  document.getElementById('loginMascot').classList.add('mascot-idle');
+}
+
+async function enterApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('topbar').classList.remove('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('siteFooter').classList.remove('hidden');
+  sfxCorrect();
+  renderNav();
+  await loadState();
+  render();
+}
+
+function logout(){
+  if(!confirm('Log out of TBBabyLearn?')) return;
+  clearInterval(balloonState && balloonState.spawner);
+  clearInterval(musicTimer);
+  musicOn = false;
+  currentMobile = null;
+  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:null,quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0};
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('topbar').classList.add('hidden');
+  document.getElementById('siteFooter').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginForm').reset();
+  document.getElementById('loginError').textContent = '';
+  try{ window.storage.delete(SESSION_KEY, false); }catch(e){}
+}
+function bumpStreak(){
+  const today = new Date().toDateString();
+  if(state.lastVisit !== today){
+    const y = new Date(); y.setDate(y.getDate()-1);
+    state.streak = (state.lastVisit === y.toDateString()) ? state.streak + 1 : (state.lastVisit ? 1 : state.streak);
+    state.lastVisit = today;
+    saveState();
+  }
+}
+
+function addStars(n){ state.stars += n; renderTop(); saveState(); }
+function addCoins(n){ state.coins += n; renderTop(); saveState(); }
+function renderTop(){
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('coinCount').textContent = state.coins;
+}
+
+/* ============== AUDIO: sound effects + TTS ============== */
+let actx;
+function ctx(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function playTone(freq, dur=0.14, type='sine', delay=0, gain=0.22){
+  const c = ctx();
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = gain;
+  o.connect(g); g.connect(c.destination);
+  const t0 = c.currentTime + delay;
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfxClick(){ playTone(520, 0.08, 'triangle'); }
+function sfxCorrect(){ playTone(660,0.1,'sine',0); playTone(880,0.14,'sine',0.09); playTone(1100,0.18,'sine',0.18); }
+function sfxWrong(){ playTone(220,0.2,'sawtooth',0,0.15); playTone(160,0.22,'sawtooth',0.12,0.12); }
+function sfxPop(){ playTone(300+Math.random()*300, 0.09, 'square', 0, 0.15); }
+function sfxWin(){ [523,659,784,1047].forEach((f,i)=>playTone(f,0.22,'sine',i*0.12,0.2)); }
+
+function speak(text){
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85; u.pitch = 1.15;
+    const voices = window.speechSynthesis.getVoices();
+    const v = voices.find(v=>/en/i.test(v.lang) && /female|samantha|zira|karen|google us/i.test(v.name)) || voices.find(v=>/en/i.test(v.lang));
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* speech synthesis unavailable */ }
+}
+
+/* gentle looping background music using oscillators */
+let musicOn = false, musicTimer = null;
+const MUSIC_NOTES = [392,440,523,440,392,349,392,523];
+function toggleMusic(){
+  musicOn = !musicOn;
+  const btn = document.getElementById('musicBtn');
+  btn.textContent = musicOn ? '🔊' : '🔇';
+  btn.classList.toggle('active', musicOn);
+  if(musicOn){
+    let i = 0;
+    musicTimer = setInterval(()=>{
+      playTone(MUSIC_NOTES[i % MUSIC_NOTES.length], 0.5, 'sine', 0, 0.05);
+      i++;
+    }, 480);
+  } else {
+    clearInterval(musicTimer);
+  }
+}
+
+/* ============== TOAST + CONFETTI + MASCOT CHEER ============== */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function confettiBurst(){
+  const colors = ['#FF6B6B','#FFC93C','#3FC97A','#6C5CE7','#3FC1E0','#FF8FB1'];
+  for(let i=0;i<26;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random()*100+'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.6+Math.random()*1.2)+'s';
+    p.style.borderRadius = Math.random()>0.5 ? '50%':'2px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3000);
+  }
+}
+function cheerMascots(){
+  document.querySelectorAll('.mascot').forEach(m=>{
+    m.classList.remove('mascot-idle'); m.classList.add('mascot-cheer');
+    setTimeout(()=>{m.classList.remove('mascot-cheer'); m.classList.add('mascot-idle');}, 620);
+  });
+}
+function celebrate(msg, starsWon=1){
+  sfxWin(); confettiBurst(); cheerMascots(); toast(msg); addStars(starsWon);
+}
+
+/* ============== MASCOT SVG-ish component (CSS built) ============== */
+function mascotHTML(){
+  return `<div class="mascot mascot-idle">
+    <div class="ears"><div class="ear l"></div><div class="ear r"></div></div>
+    <div class="head">
+      <div class="blush l"></div><div class="blush r"></div>
+      <div class="eye l"></div><div class="eye r"></div>
+      <div class="face"><div class="nose"></div></div>
+    </div>
+  </div>`;
+}
+
+/* ============== DATA ============== */
+const ALPHABET = [
+  ['A','Apple','🍎'],['B','Ball','⚽'],['C','Cat','🐱'],['D','Dog','🐶'],['E','Elephant','🐘'],
+  ['F','Fish','🐟'],['G','Grapes','🍇'],['H','Hat','🎩'],['I','Ice cream','🍦'],['J','Juice','🧃'],
+  ['K','Kite','🪁'],['L','Lion','🦁'],['M','Moon','🌙'],['N','Nest','🪺'],['O','Orange','🍊'],
+  ['P','Parrot','🦜'],['Q','Queen','👸'],['R','Rainbow','🌈'],['S','Sun','☀️'],['T','Tiger','🐯'],
+  ['U','Umbrella','☂️'],['V','Violin','🎻'],['W','Watermelon','🍉'],['X','Xylophone','🎼'],['Y','Yoyo','🪀'],['Z','Zebra','🦓']
+];
+const VOCAB = {
+  animals:{label:'Animals 🐾', items:[['Dog','🐶'],['Cat','🐱'],['Lion','🦁'],['Elephant','🐘'],['Monkey','🐵'],['Rabbit','🐰'],['Bear','🐻'],['Tiger','🐯'],['Cow','🐄'],['Duck','🦆']]},
+  fruits:{label:'Fruits 🍎', items:[['Apple','🍎'],['Banana','🍌'],['Grapes','🍇'],['Mango','🥭'],['Orange','🍊'],['Strawberry','🍓'],['Watermelon','🍉'],['Pineapple','🍍']]},
+  shapes:{label:'Shapes 🔺', items:[['Circle','⚪'],['Square','🟪'],['Triangle','🔺'],['Star','⭐'],['Heart','❤️'],['Rectangle','▭']]},
+  colors:{label:'Colors 🎨', items:[['Red','🔴'],['Blue','🔵'],['Yellow','🟡'],['Green','🟢'],['Purple','🟣'],['Orange','🟠'],['Pink','🩷'],['Black','⚫']]},
+  vehicles:{label:'Vehicles 🚗', items:[['Car','🚗'],['Bus','🚌'],['Train','🚆'],['Bicycle','🚲'],['Airplane','✈️'],['Boat','⛵']]},
+  body:{label:'Body Parts 🧍', items:[['Head','🧠'],['Eye','👁️'],['Hand','✋'],['Foot','🦶'],['Ear','👂'],['Nose','👃']]},
+  flowers:{label:'Flowers 🌸', items:[['Rose','🌹'],['Sunflower','🌻'],['Tulip','🌷'],['Hibiscus','🌺'],['Lotus','🪷'],['Blossom','🌼']]},
+  family:{label:'Family 👨‍👩‍👧‍👦', items:[['Mother','👩'],['Father','👨'],['Sister','👧'],['Brother','👦'],['Grandmother','👵'],['Grandfather','👴'],['Baby','👶']]},
+  school:{label:'School Objects 🎒', items:[['Pencil','✏️'],['Book','📖'],['Bag','🎒'],['Scissors','✂️'],['Ruler','📏'],['Crayons','🖍️'],['Chair','🪑'],['Clock','🕐']]},
+  birds:{label:'Birds 🐦', items:[['Parrot','🦜'],['Owl','🦉'],['Peacock','🦚'],['Eagle','🦅'],['Penguin','🐧'],['Duck','🦆'],['Chicken','🐔']]},
+};
+const HABITS = [
+  ['Brush Teeth','🪥','Twice a day keeps your smile bright!'],
+  ['Wash Hands','🧼','Always before eating and after playing.'],
+  ['Share Toys','🧸','Sharing makes playtime twice as fun.'],
+  ['Eat Healthy','🥦','Fruits and veggies make you strong.'],
+  ['Sleep Early','🛏️','Rest well to grow big and happy.'],
+  ['Say Please','🙏','Kind words open kind hearts.'],
+  ['Say Thank You','💌','Gratitude makes everyone smile.'],
+  ['Help Others','🤝','Helping is the best kind of super power.'],
+];
+
+const WORD_BANK = [
+  ['Brave','🦁','I was brave when I tried something new.'],
+  ['Gentle','🕊️','She was gentle with the kitten.'],
+  ['Curious','🔍','The curious puppy sniffed every corner.'],
+  ['Sparkle','✨','The stars sparkle at night.'],
+  ['Giggle','😄','We giggle when something is funny.'],
+  ['Journey','🧭','Our journey to the park was fun.'],
+  ['Rainbow','🌈','A rainbow appeared after the rain.'],
+  ['Whisper','🤫','Please whisper in the library.'],
+  ['Treasure','💎','We found a treasure in the sand.'],
+  ['Adventure','🗺️','Going camping is a big adventure.'],
+  ['Kindness','💛','Kindness makes everyone feel good.'],
+  ['Bubble','🫧','The bubble floated in the air.'],
+  ['Cozy','🧸','My blanket is warm and cozy.'],
+  ['Splash','💦','The fish made a splash in the pond.'],
+  ['Twinkle','⭐','Twinkle, twinkle, little star.'],
+  ['Wiggle','🐛','The worm likes to wiggle.'],
+  ['Harvest','🌾','Farmers harvest crops in autumn.'],
+  ['Melody','🎵','The bird sang a sweet melody.'],
+  ['Patient','⏳','Being patient means waiting calmly.'],
+  ['Grateful','🙏','I am grateful for my family.'],
+];
+function dayIndex(){ return Math.floor(Date.now()/86400000); }
+function getWordOfDay(){ return WORD_BANK[dayIndex() % WORD_BANK.length]; }
+
+const MORAL_STORIES = [
+  {title:'The Thirsty Crow', emoji:'🐦',
+    pages:[
+      'One hot day, a thirsty crow flew all over looking for water.',
+      'At last she found a jug, but the water was too low for her beak to reach.',
+      'She dropped pebbles into the jug, one by one, and the water slowly rose.',
+      'Soon she could drink! Clever thinking solved her problem.'],
+    moral:'A good idea is worth more than giving up.',
+    question:{q:'How did the crow reach the water?', options:['Dropped pebbles in','Tipped the jug over','Used a straw','Flew away'], answer:'Dropped pebbles in'}},
+  {title:'The Tortoise and the Hare', emoji:'🐢',
+    pages:[
+      'A speedy hare laughed at a slow tortoise and challenged him to a race.',
+      'The hare zoomed ahead and felt so sure of winning that he stopped for a nap.',
+      'The tortoise kept walking, slow and steady, without ever stopping.',
+      'When the hare woke up, the tortoise had already crossed the finish line!'],
+    moral:'Slow and steady wins the race.',
+    question:{q:'Why did the tortoise win?', options:['He kept going without stopping','He ran faster','He took a shortcut','The hare gave up'], answer:'He kept going without stopping'}},
+  {title:'The Ant and the Grasshopper', emoji:'🐜',
+    pages:[
+      'All summer, the ant worked hard collecting food for winter.',
+      'The grasshopper played and sang, laughing at the busy ant.',
+      'When winter came, snow covered the ground and food was hard to find.',
+      'The ant stayed warm with her stored food, and kindly shared it with the grasshopper.'],
+    moral:'It is wise to prepare today for tomorrow.',
+    question:{q:'What did the ant do all summer?', options:['Collected food','Played music','Slept all day','Took a trip'], answer:'Collected food'}},
+  {title:'The Lion and the Mouse', emoji:'🦁',
+    pages:[
+      'A tiny mouse accidentally woke a sleeping lion, who caught him in his big paw.',
+      'The mouse begged to be let go, promising to help the lion one day.',
+      'The lion laughed but let him go anyway.',
+      'Later, the lion was trapped in a net, and the little mouse chewed through the ropes to set him free.'],
+    moral:'Even a small friend can offer a big help.',
+    question:{q:'How did the mouse help the lion?', options:['Chewed through the net','Called for help','Found the hunter','Scared the hunter away'], answer:'Chewed through the net'}},
+  {title:'The Boy Who Cried Wolf', emoji:'🐺',
+    pages:[
+      'A shepherd boy shouted "Wolf! Wolf!" as a joke, and villagers came running to help.',
+      'When they found no wolf, they were upset, but the boy did it again for fun.',
+      'One day, a real wolf appeared, and the boy shouted for help.',
+      'This time nobody believed him, because he had fooled them before.'],
+    moral:'Telling the truth helps people trust you.',
+    question:{q:'Why didn\'t the villagers come the last time?', options:['They had stopped believing him','They were asleep','They were too far away','They didn\'t hear him'], answer:'They had stopped believing him'}},
+  {title:'The Honest Woodcutter', emoji:'🪓',
+    pages:[
+      'A woodcutter dropped his only axe into a deep river and sat down, very sad.',
+      'A kind spirit appeared and brought up a golden axe, asking if it was his.',
+      'The woodcutter said no, so the spirit tried again with a silver axe. Again he said no.',
+      'The spirit then brought his old axe, and the woodcutter smiled — the spirit rewarded his honesty with all three axes!'],
+    moral:'Honesty is always rewarded.',
+    question:{q:'What did the woodcutter say about the golden axe?', options:['It was not his','It was his','He wanted to keep it','He asked for a new one'], answer:'It was not his'}},
+];
+
+const ENGLISH = {
+  sightwords:{label:'Sight Words 👀', items:['The','And','Is','You','It','To','A','In','Was','Said','See','Like','My','Go','We','Play','Big','Little','Happy','Look']},
+  greetings:{label:'Greetings 👋', items:[['Hello!','👋'],['Good morning!','🌅'],['Good night!','🌙'],['How are you?','🙂'],['Thank you!','🙏'],['Please.','🤲'],['Goodbye!','👋'],['Nice to meet you!','🤝']]},
+  opposites:{label:'Opposites ↔️', pairs:[['Hot','Cold','🔥','❄️'],['Big','Small','🐘','🐜'],['Up','Down','⬆️','⬇️'],['Happy','Sad','😃','😢'],['Day','Night','☀️','🌙'],['Fast','Slow','🐆','🐢'],['Open','Close','🔓','🔒'],['In','Out','📥','📤']]},
+  sentences:{label:'Simple Sentences 💬', items:['I am happy.','The cat is small.','I like to play.','The sun is bright.','She has a red ball.','We go to school.','The dog can run.','Birds can fly.']},
+};
+const FILL_BLANKS = [
+  {sentence:'The sun is ___.', emoji:'☀️', options:['bright','cold','loud'], answer:'bright'},
+  {sentence:'A fish can ___.', emoji:'🐟', options:['swim','drive','read'], answer:'swim'},
+  {sentence:'I brush my ___ every day.', emoji:'🪥', options:['teeth','shoes','hair'], answer:'teeth'},
+  {sentence:'The sky is ___.', emoji:'🌤️', options:['blue','green','purple'], answer:'blue'},
+  {sentence:'A baby dog is called a ___.', emoji:'🐶', options:['puppy','kitten','calf'], answer:'puppy'},
+  {sentence:'We sleep in a ___.', emoji:'🛏️', options:['bed','pool','car'], answer:'bed'},
+  {sentence:'Bees make ___.', emoji:'🐝', options:['honey','milk','bread'], answer:'honey'},
+  {sentence:'Snow is ___.', emoji:'❄️', options:['cold','hot','soft'], answer:'cold'},
+];
+
+const QUIZ_BANK = {
+  alphabet: ALPHABET.map(([l,w,e])=>({q:`Which letter does ${w} start with?`, options: shuffle([l, randomLetterExcept(l), randomLetterExcept(l), randomLetterExcept(l)]), answer:l, emoji:e})),
+  numbers: Array.from({length:10},(_,i)=>i+1).map(n=>({q:`How many ${'🍓'.repeat(n)}  are there?`, options: shuffle([String(n), String(n+1), String(Math.max(1,n-1)), String(n+2)]), answer:String(n)})),
+};
+function randomLetterExcept(l){
+  let letters = ALPHABET.map(a=>a[0]).filter(x=>x!==l);
+  return letters[Math.floor(Math.random()*letters.length)];
+}
+function shuffle(arr){ return arr.slice().sort(()=>Math.random()-0.5); }
+
+/* ============== ROUTER ============== */
+let currentView = 'home';
+function go(view){
+  currentView = view;
+  sfxClick();
+  renderNav();
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function renderNav(){
+  const nav = document.getElementById('navScroll');
+  nav.innerHTML = NAV.map(n=>`<button class="nav-pill ${n.id===currentView?'active':''}" onclick="go('${n.id}')">${n.label}</button>`).join('');
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const renderers = {
+    home: renderHome, alphabet: renderAlphabet, numbers: renderNumbers,
+    vocabulary: renderVocabulary, draw: renderDraw, stories: renderStories, english: renderEnglish, habits: renderHabits, games: renderGames,
+    quiz: renderQuiz, rewards: renderRewards, parent: renderParent,
+    memory: renderMemoryGame, balloon: renderBalloonGame,
+  };
+  app.innerHTML = `<div class="view">${(renderers[currentView]||renderHome)()}</div>`;
+  afterRender();
+}
+
+/* ============== VIEWS ============== */
+function renderHome(){
+  const totalLetters = ALPHABET.length;
+  const pct = Math.round((state.learnedLetters.length/totalLetters)*100);
+  return `
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">👋 Hi there, friend!</div>
+        <h1>Learning Through Fun!</h1>
+        <p class="tagline">Letters, numbers, stories & games — all in one giggly place.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" onclick="go('alphabet')">▶️ Start Learning</button>
+          <button class="btn btn-ghost" onclick="go('games')">🎮 Play a Game</button>
+        </div>
+      </div>
+      <div class="hero-mascot-wrap">
+        ${mascotHTML()}
+        <div class="speech-bubble">Let's learn together today!</div>
+      </div>
+    </div>
+  </div>
+
+  ${renderWordOfDayCard()}
+
+  <div class="section-head"><span class="emoji-badge">📊</span><div><h2>Your Progress</h2><div class="sub">Keep the streak going!</div></div></div>
+  <div class="grid grid-4">
+    <div class="stat-card"><div class="num">${state.streak}🔥</div><div class="lbl">Day Streak</div></div>
+    <div class="stat-card"><div class="num">${state.stars}⭐</div><div class="lbl">Stars Earned</div></div>
+    <div class="stat-card"><div class="num">${state.learnedLetters.length}/${totalLetters}</div><div class="lbl">Letters Learned</div></div>
+    <div class="stat-card"><div class="num">${state.gamesWon}🏅</div><div class="lbl">Games Won</div></div>
+  </div>
+  <div style="margin-top:16px;" class="panel">
+    <strong>Alphabet journey</strong>
+    <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div>
+
+  <div class="section-head"><span class="emoji-badge">🧩</span><div><h2>Learning Modules</h2><div class="sub">Pick where to explore next</div></div></div>
+  <div class="grid grid-4">
+    ${moduleCard('🔤','Alphabet','A to Z with sounds & words','alphabet')}
+    ${moduleCard('🔢','Numbers','Counting from 1 to 20','numbers')}
+    ${moduleCard('🖼️','Vocabulary','Animals, fruits, shapes & more','vocabulary')}
+    ${moduleCard('✏️','Draw & Trace','Free draw or trace letters & numbers','draw')}
+    ${moduleCard('📖','Moral Stories','Animated fables with a lesson','stories')}
+    ${moduleCard('🗣️','English Learning','Sight words, opposites & sentences','english')}
+    ${moduleCard('🪥','Good Habits','Fun everyday habit stories','habits')}
+    ${moduleCard('🎮','Games','Memory match & balloon pop','games')}
+    ${moduleCard('📝','Quiz Time','Test what you learned','quiz')}
+    ${moduleCard('🏆','Rewards','Stars, coins & badges','rewards')}
+    ${moduleCard('👪','Parent Zone','See your progress','parent')}
+  </div>
+
+  <div class="section-head"><span class="emoji-badge">🌟</span><div><h2>Daily Challenge</h2><div class="sub">A little goal just for today</div></div></div>
+  <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <strong style="font-size:1.05rem;">Learn 3 new letters today</strong>
+      <div class="sub" style="margin-top:4px;">Reward: 5 bonus stars ⭐⭐⭐⭐⭐</div>
+    </div>
+    <button class="btn btn-primary" onclick="go('alphabet')">Go!</button>
+  </div>
+  `;
+}
+function moduleCard(icon,title,desc,view){
+  return `<button class="mod-card" onclick="go('${view}')">
+    <span class="ic">${icon}</span><h3>${title}</h3><p>${desc}</p>
+  </button>`;
+}
+function renderWordOfDayCard(){
+  const [word, emoji, sentence] = getWordOfDay();
+  const learnedToday = state.wordOfDayLearnedFor === todayKey();
+  return `
+  <div class="panel" style="margin-top:22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:linear-gradient(135deg,#FFF7E0,#FFEFEF);">
+    <div style="font-size:3.6rem;line-height:1;">${emoji}</div>
+    <div style="flex:1;min-width:220px;">
+      <div class="hero-eyebrow" style="background:var(--sun);color:#5B3B00;display:inline-flex;">🌟 Word of the Day</div>
+      <h2 style="margin:8px 0 4px;color:var(--purple-dark);">${word}</h2>
+      <p style="margin:0;font-weight:700;color:var(--ink-soft);">${sentence}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;">
+      <button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 5px 0 #2B9FBD;color:white;" onclick="speak('${word}. ${sentence.replace(/'/g,"")}')">🔊 Hear it</button>
+      <button class="btn btn-primary" ${learnedToday?'disabled style="opacity:0.55;"':''} onclick="learnWordOfDay('${word}')">${learnedToday?'✅ Learned today':'⭐ Mark as learned'}</button>
+    </div>
+  </div>`;
+}
+function todayKey(){ return new Date().toDateString(); }
+function learnWordOfDay(word){
+  if(state.wordOfDayLearnedFor === todayKey()) return;
+  state.wordOfDayLearnedFor = todayKey();
+  state.wordsOfDayCount = (state.wordsOfDayCount||0) + 1;
+  celebrate(`Awesome! You learned "${word}" today!`, 2);
+  render();
+}
+
+function renderAlphabet(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Alphabet Learning</h2><div class="sub">Tap any letter to hear it out loud!</div></div></div>
+  <div class="progress-track" style="margin-bottom:20px;max-width:400px;"><div class="progress-fill" style="width:${Math.round(state.learnedLetters.length/26*100)}%"></div></div>
+  <div class="grid grid-6" id="letterGrid">
+    ${ALPHABET.map(([l,w,e])=>`
+      <div class="tile ${state.learnedLetters.includes(l)?'learned':''}" tabindex="0" onclick="learnLetter('${l}','${w}')">
+        <div class="big">${l}${l.toLowerCase()}</div>
+        <div class="emo">${e}</div>
+        <div class="word">${w}</div>
+        <div class="tile-speaker">🔊 Listen</div>
+      </div>`).join('')}
+  </div>
+  `;
+}
+function learnLetter(l,w){
+  sfxClick();
+  speak(`${l}. ${l} for ${w}`);
+  if(!state.learnedLetters.includes(l)){
+    state.learnedLetters.push(l);
+    celebrate(`Great job! You learned "${l}"`, 1);
+    render();
+  }
+}
+
+let numberRange = '1-20';
+function renderNumbers(){
+  const ranges = {'1-20':[1,20], '21-50':[21,50], '51-100':[51,100]};
+  const [lo,hi] = ranges[numberRange];
+  const nums = Array.from({length:hi-lo+1},(_,i)=>lo+i);
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Numbers</h2><div class="sub">Count along and tap to hear each number (1–100)</div></div></div>
+  <div class="progress-track" style="margin-bottom:16px;max-width:400px;"><div class="progress-fill" style="width:${Math.round(state.learnedNumbers.length/100*100)}%"></div></div>
+  <div class="tabs">
+    ${Object.keys(ranges).map(r=>`<button class="tab-btn ${r===numberRange?'active':''}" onclick="setNumberRange('${r}')">${r}</button>`).join('')}
+  </div>
+  <div class="grid grid-10">
+    ${nums.map(n=>`
+      <div class="tile tile-num ${state.learnedNumbers.includes(n)?'learned':''}" tabindex="0" onclick="learnNumber(${n})">
+        <div class="big" style="font-size:1.5rem;">${n}</div>
+        ${n<=20?`<div class="emo" style="font-size:0.9rem;letter-spacing:1px;">${'🔵'.repeat(Math.min(n,10))}${n>10?'…':''}</div>`:''}
+        <div class="tile-speaker" style="font-size:0.7rem;">🔊</div>
+      </div>`).join('')}
+  </div>
+  `;
+}
+function setNumberRange(r){ sfxClick(); numberRange = r; render(); }
+function learnNumber(n){
+  sfxClick();
+  speak(`${n}`);
+  if(!state.learnedNumbers.includes(n)){
+    state.learnedNumbers.push(n);
+    celebrate(`You counted to ${n}!`, 1);
+    render();
+  }
+}
+
+let vocabTab = 'animals';
+function renderVocabulary(){
+  const cat = VOCAB[vocabTab];
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Vocabulary Builder</h2><div class="sub">Pick a category and learn new words</div></div></div>
+  <div class="tabs">
+    ${Object.keys(VOCAB).map(k=>`<button class="tab-btn ${k===vocabTab?'active':''}" onclick="setVocabTab('${k}')">${VOCAB[k].label}</button>`).join('')}
+  </div>
+  <div class="grid grid-4">
+    ${cat.items.map(([w,e])=>{
+      const key = vocabTab+':'+w;
+      return `<div class="tile ${state.learnedVocab.includes(key)?'learned':''}" tabindex="0" onclick="learnVocab('${key}','${w}')">
+        <div class="emo" style="font-size:2.6rem;">${e}</div>
+        <div class="word">${w}</div>
+        <div class="tile-speaker">🔊 Say it</div>
+      </div>`;
+    }).join('')}
+  </div>
+  `;
+}
+function setVocabTab(k){ sfxClick(); vocabTab = k; render(); }
+function learnVocab(key,w){
+  sfxClick(); speak(w);
+  if(!state.learnedVocab.includes(key)){
+    state.learnedVocab.push(key);
+    celebrate(`New word: ${w}!`, 1);
+    render();
+  }
+}
+
+/* ---- Draw & Trace ---- */
+let drawMode = 'free'; // free | letters | numbers
+let traceIdx = 0;
+const TRACE_LETTERS = ALPHABET.map(a=>a[0]);
+const TRACE_NUMBERS = Array.from({length:10},(_,i)=>String(i));
+let drawTool = {color:'#6C5CE7', size:6};
+const SWATCHES = ['#6C5CE7','#FF6B6B','#FFC93C','#3FC97A','#3FC1E0','#FF8FB1','#3B3355'];
+let canvasCtx = null, drawing = false, lastX = 0, lastY = 0;
+
+function renderDraw(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Draw &amp; Trace</h2><div class="sub">Free draw, or trace letters and numbers</div></div></div>
+  <div class="draw-tabs">
+    <button class="tab-btn ${drawMode==='free'?'active':''}" onclick="setDrawMode('free')">🎨 Free Draw</button>
+    <button class="tab-btn ${drawMode==='letters'?'active':''}" onclick="setDrawMode('letters')">🔤 Trace Letters</button>
+    <button class="tab-btn ${drawMode==='numbers'?'active':''}" onclick="setDrawMode('numbers')">🔢 Trace Numbers</button>
+  </div>
+  <div class="draw-toolbar">
+    ${SWATCHES.map(c=>`<button class="swatch ${drawTool.color===c?'active':''}" style="background:${c}" onclick="setDrawColor('${c}')" aria-label="Choose color"></button>`).join('')}
+    <label style="font-weight:800;font-size:0.85rem;margin-left:6px;">Brush
+      <input type="range" min="2" max="26" value="${drawTool.size}" oninput="setDrawSize(this.value)">
+    </label>
+    <button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 4px 0 #2B9FBD;color:white;padding:9px 16px;" onclick="clearCanvas()">🧽 Clear</button>
+    <button class="btn btn-primary" style="padding:9px 16px;" onclick="saveArtwork()">💾 Save Artwork</button>
+  </div>
+  ${drawMode!=='free'?`
+  <div class="trace-nav">
+    <button class="icon-btn" onclick="stepTrace(-1)" aria-label="Previous">⬅️</button>
+    <span class="big-letter">${drawMode==='letters'?TRACE_LETTERS[traceIdx]:TRACE_NUMBERS[traceIdx]}</span>
+    <button class="icon-btn" onclick="stepTrace(1)" aria-label="Next">➡️</button>
+    <button class="icon-btn" onclick="speak(drawMode==='letters'?TRACE_LETTERS[traceIdx]:TRACE_NUMBERS[traceIdx])" aria-label="Hear it">🔊</button>
+  </div>`:''}
+  <div class="canvas-wrap" style="margin-top:14px;">
+    <canvas id="drawCanvas" width="900" height="560"></canvas>
+  </div>
+  `;
+}
+function setDrawMode(m){ sfxClick(); drawMode = m; traceIdx = 0; render(); }
+function setDrawColor(c){ drawTool.color = c; if(document.getElementById('drawCanvas')) render(); }
+function setDrawSize(v){ drawTool.size = +v; }
+function stepTrace(dir){
+  sfxClick();
+  const arr = drawMode==='letters' ? TRACE_LETTERS : TRACE_NUMBERS;
+  traceIdx = (traceIdx + dir + arr.length) % arr.length;
+  render();
+}
+function setupCanvas(){
+  const canvas = document.getElementById('drawCanvas');
+  if(!canvas) return;
+  canvasCtx = canvas.getContext('2d');
+  canvasCtx.clearRect(0,0,canvas.width,canvas.height);
+  if(drawMode !== 'free'){
+    const glyph = drawMode==='letters' ? TRACE_LETTERS[traceIdx] : TRACE_NUMBERS[traceIdx];
+    canvasCtx.save();
+    canvasCtx.font = '700 420px Baloo 2, cursive';
+    canvasCtx.fillStyle = 'rgba(108,92,231,0.16)';
+    canvasCtx.textAlign = 'center';
+    canvasCtx.textBaseline = 'middle';
+    canvasCtx.fillText(glyph, canvas.width/2, canvas.height/2 + 20);
+    canvasCtx.restore();
+  }
+  const pos = ev => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width/rect.width, scaleY = canvas.height/rect.height;
+    return [(ev.clientX-rect.left)*scaleX, (ev.clientY-rect.top)*scaleY];
+  };
+  const start = ev => { drawing = true; [lastX,lastY] = pos(ev); };
+  const move = ev => {
+    if(!drawing) return;
+    const [x,y] = pos(ev);
+    canvasCtx.strokeStyle = drawTool.color;
+    canvasCtx.lineWidth = drawTool.size;
+    canvasCtx.lineCap = 'round'; canvasCtx.lineJoin = 'round';
+    canvasCtx.beginPath();
+    canvasCtx.moveTo(lastX,lastY); canvasCtx.lineTo(x,y); canvasCtx.stroke();
+    [lastX,lastY] = [x,y];
+  };
+  const end = () => {
+    if(drawing){ sfxPop(); }
+    drawing = false;
+  };
+  canvas.onpointerdown = start;
+  canvas.onpointermove = move;
+  window.addEventListener('pointerup', end);
+  canvas.onpointerleave = () => {};
+}
+function clearCanvas(){
+  sfxClick();
+  const canvas = document.getElementById('drawCanvas');
+  if(!canvas) return;
+  setupCanvas();
+}
+function saveArtwork(){
+  const canvas = document.getElementById('drawCanvas');
+  if(!canvas) return;
+  const flat = document.createElement('canvas');
+  flat.width = canvas.width; flat.height = canvas.height;
+  const fctx = flat.getContext('2d');
+  fctx.fillStyle = '#FFFFFF'; fctx.fillRect(0,0,flat.width,flat.height);
+  fctx.drawImage(canvas,0,0);
+  const a = document.createElement('a');
+  a.href = flat.toDataURL('image/png');
+  a.download = 'my-tbbabylearn-artwork.png';
+  a.click();
+  celebrate('Artwork saved! 🎨', 2);
+}
+
+/* ---- Moral Stories ---- */
+let storyState = null; // {idx, page, answered}
+function renderStories(){
+  if(!storyState){
+    return `
+    <div class="section-head">${mascotHTML()}<div><h2>Moral Stories</h2><div class="sub">Animated fables with a lesson — tap a story to read along</div></div></div>
+    <div class="grid grid-3">
+      ${MORAL_STORIES.map((s,i)=>`
+        <button class="mod-card" onclick="openStory(${i})">
+          <span class="ic">${s.emoji}</span><h3>${s.title}</h3><p>${s.pages.length} pages · Read Along</p>
+          ${(state.storiesRead||[]).includes(i)?'<span class="tag">✅ Read</span>':''}
+        </button>`).join('')}
+    </div>`;
+  }
+  const s = MORAL_STORIES[storyState.idx];
+  if(storyState.finished){
+    const q = s.question;
+    return `
+    <div class="panel" style="max-width:560px;margin:20px auto;text-align:center;">
+      ${mascotHTML()}
+      <div style="font-size:2.6rem;">${s.emoji}</div>
+      <h2>${s.title}</h2>
+      <p style="font-weight:800;color:var(--purple-dark);">Moral: ${s.moral}</p>
+      ${!storyState.answered ? `
+        <h3 style="margin-top:18px;">${q.q}</h3>
+        <div class="grid grid-4" id="storyOpts" style="margin-top:10px;">
+          ${q.options.map(o=>`<button class="quiz-option" onclick="answerStory('${o.replace(/'/g,"\\'")}', this)">${o}</button>`).join('')}
+        </div>` : `<p style="font-weight:800;color:var(--leaf);margin-top:14px;">Great job finishing "${s.title}"! ⭐</p>`}
+      <button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 5px 0 #2B9FBD;color:white;margin-top:18px;" onclick="storyState=null;render();">📚 Back to Stories</button>
+    </div>`;
+  }
+  const pageText = s.pages[storyState.page];
+  return `
+  <div class="panel" style="max-width:620px;margin:20px auto;text-align:center;">
+    <div style="font-size:2.8rem;">${s.emoji}</div>
+    <h2 style="margin:6px 0 2px;">${s.title}</h2>
+    <div class="sub" style="margin-bottom:16px;">Page ${storyState.page+1} of ${s.pages.length}</div>
+    <p style="font-size:1.2rem;font-weight:700;line-height:1.6;color:var(--ink);">${pageText}</p>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap;">
+      <button class="icon-btn" onclick="speak('${pageText.replace(/'/g,"")}')" aria-label="Read this page aloud">🔊</button>
+      ${storyState.page>0?`<button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 5px 0 #2B9FBD;color:white;" onclick="storyPage(-1)">⬅️ Back</button>`:''}
+      <button class="btn btn-primary" onclick="storyPage(1)">${storyState.page===s.pages.length-1?'Finish 🎉':'Next ➡️'}</button>
+    </div>
+  </div>`;
+}
+function openStory(i){
+  sfxClick();
+  storyState = {idx:i, page:0, finished:false, answered:false};
+  render();
+  speak(MORAL_STORIES[i].pages[0]);
+}
+function storyPage(dir){
+  sfxClick();
+  const s = MORAL_STORIES[storyState.idx];
+  if(storyState.page + dir >= s.pages.length){
+    storyState.finished = true;
+    if(!(state.storiesRead||[]).includes(storyState.idx)){
+      state.storiesRead = state.storiesRead || [];
+      state.storiesRead.push(storyState.idx);
+      celebrate(`You finished "${s.title}"!`, 2);
+    }
+    render();
+    return;
+  }
+  storyState.page = Math.max(0, storyState.page + dir);
+  render();
+  speak(s.pages[storyState.page]);
+}
+function answerStory(opt, el){
+  const s = MORAL_STORIES[storyState.idx];
+  const correct = opt === s.question.answer;
+  document.querySelectorAll('#storyOpts .quiz-option').forEach(b=>{
+    if(b.textContent === s.question.answer) b.classList.add('correct');
+    else if(b===el && !correct) b.classList.add('wrong');
+  });
+  if(correct){ sfxCorrect(); addCoins(3); cheerMascots(); } else { sfxWrong(); }
+  storyState.answered = true;
+  setTimeout(render, 900);
+}
+
+/* ---- English Learning ---- */
+let englishTab = 'sightwords';
+function renderEnglish(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>English Learning</h2><div class="sub">Sight words, opposites, sentences & more</div></div></div>
+  <div class="tabs">
+    ${Object.keys(ENGLISH).map(k=>`<button class="tab-btn ${k===englishTab?'active':''}" onclick="setEnglishTab('${k}')">${ENGLISH[k].label}</button>`).join('')}
+    <button class="tab-btn ${englishTab==='fillblanks'?'active':''}" onclick="setEnglishTab('fillblanks')">Fill in the Blank ✍️</button>
+  </div>
+  ${englishTab==='fillblanks' ? renderFillBlanks() : englishTab==='opposites' ? renderOpposites() : renderEnglishWordList()}
+  `;
+}
+function setEnglishTab(k){ sfxClick(); englishTab = k; render(); }
+function renderEnglishWordList(){
+  const cat = ENGLISH[englishTab];
+  const items = cat.items;
+  const isPairText = Array.isArray(items[0]); // greetings have [text, emoji]
+  return `<div class="grid grid-4">
+    ${items.map(it=>{
+      const text = isPairText ? it[0] : it;
+      const emo = isPairText ? it[1] : '📘';
+      return `<div class="tile" tabindex="0" onclick="speak('${text.replace(/'/g,"")}')">
+        <div class="emo">${emo}</div>
+        <div class="word" style="font-size:1rem;">${text}</div>
+        <div class="tile-speaker">🔊 Say it</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function renderOpposites(){
+  return `<div class="grid grid-4">
+    ${ENGLISH.opposites.pairs.map(([a,b,ea,eb])=>`
+      <div class="tile" style="padding:18px 10px;">
+        <div style="display:flex;justify-content:space-around;align-items:center;">
+          <button class="icon-btn" style="width:auto;height:auto;padding:8px 10px;border-radius:14px;" onclick="speak('${a}')">${ea} ${a}</button>
+          <span style="font-weight:800;color:var(--ink-soft);">↔️</span>
+          <button class="icon-btn" style="width:auto;height:auto;padding:8px 10px;border-radius:14px;" onclick="speak('${b}')">${eb} ${b}</button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+function renderFillBlanks(){
+  const done = state.fillBlanksDone||[];
+  return `<div class="grid grid-3">
+    ${FILL_BLANKS.map((f,i)=>{
+      const solved = done.includes(i);
+      return `<div class="panel" style="text-align:center;">
+        <div style="font-size:2.2rem;">${f.emoji}</div>
+        <p style="font-weight:800;font-size:1.05rem;">${f.sentence}</p>
+        <div class="grid grid-3" id="fb-${i}">
+          ${f.options.map(o=>`<button class="quiz-option" style="font-size:1rem;padding:10px;" onclick="answerFillBlank(${i},'${o.replace(/'/g,"\\'")}',this)" ${solved?'disabled':''}>${o}</button>`).join('')}
+        </div>
+        ${solved?'<div style="margin-top:8px;font-weight:800;color:var(--leaf);">✅ Correct!</div>':''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function answerFillBlank(i, opt, el){
+  const f = FILL_BLANKS[i];
+  const correct = opt === f.answer;
+  document.querySelectorAll(`#fb-${i} .quiz-option`).forEach(b=>{
+    if(b.textContent === f.answer) b.classList.add('correct');
+    else if(b===el && !correct) b.classList.add('wrong');
+  });
+  if(correct){
+    sfxCorrect();
+    state.fillBlanksDone = state.fillBlanksDone || [];
+    if(!state.fillBlanksDone.includes(i)){ state.fillBlanksDone.push(i); addStars(1); }
+    speak(f.sentence.replace('___', f.answer));
+  } else { sfxWrong(); }
+  setTimeout(render, 850);
+}
+
+function renderHabits(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Good Habits</h2><div class="sub">Little stories about growing up strong & kind</div></div></div>
+  <div class="grid grid-4">
+    ${HABITS.map(([t,e,d])=>`
+      <div class="mod-card" tabindex="0" onclick="speak('${t}. ${d.replace(/'/g,"")}')" style="cursor:pointer;">
+        <span class="ic">${e}</span><h3>${t}</h3><p>${d}</p>
+        <div class="tile-speaker" style="margin-top:8px;">🔊 Listen to story</div>
+      </div>`).join('')}
+  </div>
+  `;
+}
+
+function renderGames(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Interactive Games</h2><div class="sub">Play, match, and win stars!</div></div></div>
+  <div class="grid grid-3">
+    <button class="mod-card" onclick="go('memory')"><span class="ic">🧠</span><h3>Memory Matching</h3><p>Find the matching pairs of animals & fruits</p><span class="tag">Popular</span></button>
+    <button class="mod-card" onclick="go('balloon')"><span class="ic">🎈</span><h3>Balloon Pop</h3><p>Pop balloons in the correct alphabet order</p><span class="tag">New</span></button>
+    <button class="mod-card" onclick="go('quiz')"><span class="ic">📝</span><h3>Picture Quiz</h3><p>Answer fun questions to earn coins</p></button>
+  </div>
+  `;
+}
+
+/* ---- Memory Matching game ---- */
+let memState = null;
+function newMemoryGame(){
+  const pool = ['🐶','🍎','🐱','🍌','🦁','🍇','🐘','🍊'];
+  let deck = shuffle([...pool, ...pool]).map((sym,i)=>({sym, id:i, flipped:false, matched:false}));
+  memState = {deck, first:null, second:null, lock:false, moves:0};
+}
+function renderMemoryGame(){
+  if(!memState) newMemoryGame();
+  const allMatched = memState.deck.every(c=>c.matched);
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Memory Matching</h2><div class="sub">Moves: ${memState.moves} ${allMatched?'· 🎉 All matched!':''}</div></div></div>
+  <div class="mem-grid">
+    ${memState.deck.map(c=>`
+      <div class="mem-card ${c.flipped||c.matched?'flipped':''} ${c.matched?'matched':''}" onclick="flipMemCard(${c.id})">
+        ${c.flipped||c.matched ? c.sym : '❓'}
+      </div>`).join('')}
+  </div>
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn btn-primary" onclick="newMemoryGame();render();">🔄 New Game</button>
+  </div>
+  `;
+}
+function flipMemCard(id){
+  if(memState.lock) return;
+  const card = memState.deck.find(c=>c.id===id);
+  if(card.flipped || card.matched) return;
+  sfxClick();
+  card.flipped = true;
+  if(memState.first === null){ memState.first = id; render(); return; }
+  memState.second = id; memState.moves++;
+  render();
+  const a = memState.deck.find(c=>c.id===memState.first);
+  const b = memState.deck.find(c=>c.id===memState.second);
+  memState.lock = true;
+  setTimeout(()=>{
+    if(a.sym === b.sym){
+      a.matched = true; b.matched = true;
+      sfxCorrect();
+      if(memState.deck.every(c=>c.matched)){
+        state.gamesWon++;
+        celebrate('You matched them all! 🎉', 3);
+      }
+    } else {
+      sfxWrong();
+      a.flipped = false; b.flipped = false;
+    }
+    memState.first = null; memState.second = null; memState.lock = false;
+    render();
+  }, 700);
+}
+
+/* ---- Balloon Pop game ---- */
+let balloonState = null;
+function newBalloonGame(){
+  balloonState = {target:1, score:0, active:true, spawner:null};
+}
+function renderBalloonGame(){
+  if(!balloonState) newBalloonGame();
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Balloon Pop</h2><div class="sub">Pop the balloons in order: find number <strong>${balloonState.target}</strong> · Score: ${balloonState.score}</div></div></div>
+  <div class="balloon-field" id="balloonField"></div>
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn btn-primary" onclick="newBalloonGame();render();startBalloons();">🔄 Restart</button>
+  </div>
+  `;
+}
+function startBalloons(){
+  clearInterval(balloonState.spawner);
+  const field = document.getElementById('balloonField');
+  if(!field) return;
+  const colors = ['#FF6B6B','#3FC1E0','#FFC93C','#3FC97A','#FF8FB1','#6C5CE7'];
+  balloonState.spawner = setInterval(()=>{
+    if(currentView !== 'balloon'){ clearInterval(balloonState.spawner); return; }
+    const f = document.getElementById('balloonField');
+    if(!f) return;
+    const n = Math.floor(Math.random()*10)+1;
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.textContent = n;
+    b.style.left = (Math.random()*80+5)+'%';
+    b.style.background = colors[Math.floor(Math.random()*colors.length)];
+    b.style.animationDuration = (4+Math.random()*2)+'s';
+    b.onclick = ()=>popBalloon(b, n);
+    f.appendChild(b);
+    setTimeout(()=>b.remove(), 6200);
+  }, 850);
+}
+function popBalloon(el, n){
+  if(n === balloonState.target){
+    sfxPop(); speak(String(n));
+    balloonState.score++;
+    balloonState.target = balloonState.target >= 10 ? 1 : balloonState.target+1;
+    el.style.transition = 'transform .2s ease, opacity .2s ease';
+    el.style.transform = 'scale(1.5)'; el.style.opacity = '0';
+    if(balloonState.score>0 && balloonState.score % 5 === 0){ celebrate(`Score ${balloonState.score}! Keep popping!`, 2); }
+    else addCoins(1);
+    setTimeout(()=>el.remove(), 200);
+    render();
+  } else {
+    sfxWrong();
+    el.style.transform = 'scale(0.8)'; el.style.opacity = '0.4';
+  }
+}
+
+/* ---- Quiz ---- */
+let quizState = null;
+function startQuiz(kind){
+  const bank = shuffle(QUIZ_BANK[kind]).slice(0,8);
+  quizState = {kind, bank, idx:0, score:0, answered:false};
+  render();
+}
+function renderQuiz(){
+  if(!quizState){
+    return `
+    <div class="section-head">${mascotHTML()}<div><h2>Quiz Time</h2><div class="sub">Pick a quiz to test your skills</div></div></div>
+    <div class="grid grid-3">
+      <button class="mod-card" onclick="startQuiz('alphabet')"><span class="ic">🔤</span><h3>Alphabet Quiz</h3><p>Match the letter to the picture</p></button>
+      <button class="mod-card" onclick="startQuiz('numbers')"><span class="ic">🔢</span><h3>Numbers Quiz</h3><p>Count and choose the right number</p></button>
+    </div>`;
+  }
+  if(quizState.idx >= quizState.bank.length){
+    const pct = Math.round(quizState.score/quizState.bank.length*100);
+    return `
+    <div class="panel" style="text-align:center;max-width:480px;margin:40px auto;">
+      ${mascotHTML()}
+      <h2>Quiz Complete! 🎉</h2>
+      <p style="font-weight:700;">You scored ${quizState.score} / ${quizState.bank.length} (${pct}%)</p>
+      <button class="btn btn-primary" onclick="quizState=null;render();">Back to Quizzes</button>
+    </div>`;
+  }
+  const q = quizState.bank[quizState.idx];
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Quiz Time</h2><div class="sub">Question ${quizState.idx+1} of ${quizState.bank.length} · Score: ${quizState.score}</div></div></div>
+  <div class="panel" style="max-width:520px;margin:0 auto;text-align:center;">
+    ${q.emoji?`<div style="font-size:3rem;">${q.emoji}</div>`:''}
+    <h3 style="margin-top:6px;">${q.q}</h3>
+    <div class="grid grid-4" id="quizOpts" style="margin-top:18px;">
+      ${q.options.map(o=>`<button class="quiz-option" onclick="answerQuiz('${o}', this)">${o}</button>`).join('')}
+    </div>
+  </div>
+  `;
+}
+function answerQuiz(opt, el){
+  if(quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.bank[quizState.idx];
+  const correct = opt === q.answer;
+  document.querySelectorAll('#quizOpts .quiz-option').forEach(b=>{
+    if(b.textContent === q.answer) b.classList.add('correct');
+    else if(b === el && !correct) b.classList.add('wrong');
+  });
+  if(correct){ sfxCorrect(); quizState.score++; addCoins(2); cheerMascots(); }
+  else { sfxWrong(); }
+  setTimeout(()=>{
+    quizState.idx++; quizState.answered = false; render();
+  }, 950);
+}
+
+function renderRewards(){
+  const badges = [
+    {ic:'🔤', name:'Letter Novice', need:5, have:state.learnedLetters.length, desc:'Learn 5 letters'},
+    {ic:'🏅', name:'Alphabet Master', need:26, have:state.learnedLetters.length, desc:'Learn all 26 letters'},
+    {ic:'🔢', name:'Number Whiz', need:10, have:state.learnedNumbers.length, desc:'Learn 10 numbers'},
+    {ic:'🖼️', name:'Word Explorer', need:10, have:state.learnedVocab.length, desc:'Learn 10 vocabulary words'},
+    {ic:'🎮', name:'Game Champ', need:3, have:state.gamesWon, desc:'Win 3 games'},
+    {ic:'🔥', name:'Streak Star', need:3, have:state.streak, desc:'3-day learning streak'},
+    {ic:'📖', name:'Storyteller', need:3, have:(state.storiesRead||[]).length, desc:'Read 3 moral stories'},
+    {ic:'🌟', name:'Word Collector', need:5, have:state.wordsOfDayCount||0, desc:'Learn 5 Words of the Day'},
+  ];
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Rewards</h2><div class="sub">Everything you've earned so far</div></div></div>
+  <div class="grid grid-4">
+    <div class="stat-card"><div class="num">${state.stars}⭐</div><div class="lbl">Total Stars</div></div>
+    <div class="stat-card"><div class="num">${state.coins}🪙</div><div class="lbl">Total Coins</div></div>
+    <div class="stat-card"><div class="num">${badges.filter(b=>b.have>=b.need).length}/${badges.length}</div><div class="lbl">Badges Earned</div></div>
+    <div class="stat-card"><div class="num">${state.streak}🔥</div><div class="lbl">Day Streak</div></div>
+  </div>
+  <div class="section-head"><span class="emoji-badge">🏆</span><div><h2>Badges</h2></div></div>
+  <div class="grid grid-4">
+    ${badges.map(b=>`
+      <div class="badge ${b.have>=b.need?'earned':''}">
+        <div class="ic">${b.ic}</div>
+        <h4>${b.name}</h4>
+        <p>${b.desc}</p>
+        <div class="progress-track" style="margin-top:8px;height:8px;"><div class="progress-fill" style="width:${Math.min(100,Math.round(b.have/b.need*100))}%"></div></div>
+      </div>`).join('')}
+  </div>
+  `;
+}
+
+function renderParent(){
+  const total = ALPHABET.length + 20 + Object.values(VOCAB).reduce((s,c)=>s+c.items.length,0);
+  const done = state.learnedLetters.length + state.learnedNumbers.length + state.learnedVocab.length;
+  return `
+  <div class="section-head"><span class="emoji-badge">👪</span><div><h2>Parent Dashboard</h2><div class="sub">A quick look at your child's learning</div></div></div>
+  <div class="grid grid-4">
+    <div class="stat-card"><div class="num">${state.learnedLetters.length}/26</div><div class="lbl">Letters</div></div>
+    <div class="stat-card"><div class="num">${state.learnedNumbers.length}/20</div><div class="lbl">Numbers</div></div>
+    <div class="stat-card"><div class="num">${state.learnedVocab.length}</div><div class="lbl">Vocabulary Words</div></div>
+    <div class="stat-card"><div class="num">${state.gamesWon}</div><div class="lbl">Games Completed</div></div>
+  </div>
+  <div class="panel" style="margin-top:18px;">
+    <div class="dash-row"><span>Overall completion</span><strong>${Math.round(done/total*100)}%</strong></div>
+    <div class="dash-row"><span>Current streak</span><strong>${state.streak} days</strong></div>
+    <div class="dash-row"><span>Stars earned</span><strong>${state.stars} ⭐</strong></div>
+    <div class="dash-row"><span>Coins earned</span><strong>${state.coins} 🪙</strong></div>
+    <div class="dash-row"><span>Games won</span><strong>${state.gamesWon}</strong></div>
+  </div>
+  <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="downloadReport()">⬇️ Download Report</button>
+    <button class="btn btn-ghost" style="background:var(--coral);box-shadow:0 6px 0 var(--coral-dark);" onclick="resetProgress()">Reset Progress</button>
+  </div>
+  <p class="sub" style="margin-top:14px;">Note: this is a lightweight in-app demo dashboard. A production build would add PIN-lock, screen-time limits, and emailed weekly reports.</p>
+  `;
+}
+function downloadReport(){
+  const lines = [
+    'TBBabyLearn — Progress Report',
+    `Letters learned: ${state.learnedLetters.length}/26 (${state.learnedLetters.join(', ')||'none yet'})`,
+    `Numbers learned: ${state.learnedNumbers.length}/20`,
+    `Vocabulary words learned: ${state.learnedVocab.length}`,
+    `Stars: ${state.stars}  Coins: ${state.coins}  Streak: ${state.streak} days  Games won: ${state.gamesWon}`,
+  ].join('\n');
+  const blob = new Blob([lines], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tbbabylearn-report.txt';
+  a.click();
+}
+function resetProgress(){
+  if(!confirm('Reset all learning progress? This cannot be undone.')) return;
+  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:new Date().toDateString(),quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0};
+  saveState(); renderTop(); render();
+}
+
+/* ============== lifecycle ============== */
+function afterRender(){
+  if(currentView === 'balloon') startBalloons();
+  if(currentView === 'draw') setupCanvas();
+}
+
+tryAutoLogin();
+window.speechSynthesis && window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>
