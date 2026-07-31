@@ -267,6 +267,29 @@ footer{text-align:center;padding:30px 20px 50px;color:var(--ink-soft);font-weigh
 
 .empty-note{color:var(--ink-soft);font-weight:700;text-align:center;padding:30px;}
 
+/* report table (admin only) */
+.report-table-wrap{overflow-x:auto;border-radius:var(--radius-md);}
+.report-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--radius-md);overflow:hidden;}
+.report-table th{background:var(--purple);color:white;font-family:'Baloo 2';font-weight:700;text-align:left;padding:12px 14px;font-size:0.9rem;}
+.report-table td{padding:11px 14px;border-bottom:2px dashed #EEE8FF;font-weight:700;color:var(--ink);font-size:0.9rem;}
+.report-table tr:last-child td{border-bottom:none;}
+.report-table tr:nth-child(even) td{background:#FCFBFF;}
+
+/* match the words */
+.tile.selected{outline:3px solid var(--purple);outline-offset:2px;}
+.tile.matched{background:linear-gradient(160deg,#DFFBEA,#EFFFF5);opacity:0.7;}
+
+/* speech practice */
+.mic-btn{width:84px;height:84px;border-radius:50%;background:linear-gradient(160deg,var(--coral),var(--coral-dark));
+  color:white;font-size:2.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--coral-dark);
+  transition:transform .15s ease;margin:14px auto;}
+.mic-btn:hover{transform:translateY(-2px);}
+.mic-btn.listening{animation:micPulse 1s ease-in-out infinite;}
+@keyframes micPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.speech-result{font-weight:800;font-size:1.1rem;margin-top:10px;min-height:1.4em;}
+.speech-result.ok{color:var(--leaf);}
+.speech-result.no{color:var(--coral-dark);}
+
 /* ---------- Login ---------- */
 .login-screen{
   min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
@@ -335,7 +358,7 @@ footer{text-align:center;padding:30px 20px 50px;color:var(--ink-soft);font-weigh
       </div>
       <div class="field">
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" inputmode="numeric" maxlength="5" placeholder="•••••" autocomplete="current-password">
+        <input id="loginPassword" type="password" inputmode="numeric" maxlength="7" placeholder="•••••" autocomplete="current-password">
         <div class="field-hint">Demo password: <strong>12345</strong></div>
       </div>
       <div class="field-error" id="loginError"></div>
@@ -356,6 +379,7 @@ footer{text-align:center;padding:30px 20px 50px;color:var(--ink-soft);font-weigh
       <div class="chip">🪙 <span id="coinCount">0</span></div>
       <button class="icon-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Toggle background music" title="Background music">🔇</button>
       <button class="icon-btn" onclick="go('parent')" aria-label="Parent dashboard" title="Parent Dashboard">👪</button>
+      <button class="icon-btn hidden" id="reportBtn" onclick="go('report')" aria-label="Admin report" title="Admin Report">📊</button>
       <button class="icon-btn" onclick="logout()" aria-label="Log out" title="Log out">🚪</button>
     </div>
   </div>
@@ -382,6 +406,10 @@ const NAV = [
   {id:'games', label:'🎮 Games'},
   {id:'quiz', label:'📝 Quiz'},
   {id:'rewards', label:'🏆 Rewards'},
+  {id:'science', label:'🔬 Science'},
+  {id:'math', label:'➕ Mathematics'},
+  {id:'gk', label:'🌍 GK'},
+  {id:'speech', label:'🎤 Repeat After Me'},
 ];
 
 let state = {
@@ -389,10 +417,51 @@ let state = {
   learnedLetters: [], learnedNumbers: [], learnedVocab: [],
   streak: 1, lastVisit: null,
   quizBest: {}, gamesWon: 0,
+  learnedScience: [], mathDone: [], matchWordsDone: [], speechDone: [],
 };
 
+/* Fallback storage: when this file is opened outside the Claude artifact
+   runtime (e.g. downloaded and opened in a normal browser), window.storage
+   won't exist. This polyfill backs it with localStorage so saving/login
+   tracking still works on this device/browser. Note: "shared" data here is
+   only shared within this same browser, not across other people's devices —
+   true cross-device sharing needs the real artifact runtime or a server. */
+if(!window.storage){
+  const LS_PREFIX = 'tbbabylearn-storage:';
+  const lsKey = (key, shared) => LS_PREFIX + (shared ? 'shared:' : 'private:') + key;
+  window.storage = {
+    async get(key, shared=false){
+      const raw = localStorage.getItem(lsKey(key, shared));
+      if(raw === null) throw new Error('Key not found: ' + key);
+      return {key, value: raw, shared: !!shared};
+    },
+    async set(key, value, shared=false){
+      localStorage.setItem(lsKey(key, shared), value);
+      return {key, value, shared: !!shared};
+    },
+    async delete(key, shared=false){
+      const existed = localStorage.getItem(lsKey(key, shared)) !== null;
+      localStorage.removeItem(lsKey(key, shared));
+      return {key, deleted: existed, shared: !!shared};
+    },
+    async list(prefix='', shared=false){
+      const full = lsKey(prefix, shared);
+      const keys = [];
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.indexOf(full) === 0) keys.push(k.slice(LS_PREFIX.length + (shared?7:8)));
+      }
+      return {keys, prefix, shared: !!shared};
+    }
+  };
+}
+
 const SESSION_KEY = 'tbbabylearn-session';
+const ADMIN_MOBILE = '9927978196';
+const ADMIN_PASSWORD = '0615708';
+const LOGIN_LOG_KEY = 'tbbabylearn-loginlog';
 let currentMobile = null;
+let isAdmin = false;
 function progressKey(){ return 'tbbabylearn-progress:' + currentMobile; }
 
 async function loadState(){
@@ -426,16 +495,54 @@ async function handleLogin(e){
     errEl.textContent = 'Please enter a valid 10-digit mobile number.';
     return false;
   }
-  if(pass !== '12345'){
+
+  let adminLogin = false;
+  if(mobile === ADMIN_MOBILE){
+    if(pass === ADMIN_PASSWORD){
+      adminLogin = true;
+    } else if(pass !== '12345'){
+      errEl.textContent = 'Incorrect password. Hint: it\'s 12345.';
+      return false;
+    }
+  } else if(pass !== '12345'){
     errEl.textContent = 'Incorrect password. Hint: it\'s 12345.';
     return false;
   }
+
   currentMobile = mobile;
+  isAdmin = adminLogin;
   try{
-    await window.storage.set(SESSION_KEY, JSON.stringify({mobile, name}), false);
+    await window.storage.set(SESSION_KEY, JSON.stringify({mobile, name, isAdmin}), false);
   }catch(e){ /* session save is best-effort */ }
+  await logLoginEvent(name, mobile);
   await enterApp();
   return false;
+}
+
+async function logLoginEvent(name, mobile){
+  try{
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2,'0');
+    const mm = String(now.getMonth()+1).padStart(2,'0');
+    const yyyy = now.getFullYear();
+    let h = now.getHours(); const ampm = h>=12?'PM':'AM'; h = h%12; if(h===0) h=12;
+    const min = String(now.getMinutes()).padStart(2,'0');
+    const entry = {
+      name: name || 'Guest',
+      mobile,
+      date: `${dd}-${mm}-${yyyy}`,
+      time: `${String(h).padStart(2,'0')}:${min} ${ampm}`,
+      ts: now.getTime()
+    };
+    let log = [];
+    try{
+      const res = await window.storage.get(LOGIN_LOG_KEY, true);
+      if(res && res.value) log = JSON.parse(res.value);
+    }catch(e){ /* first login ever, no log yet */ }
+    log.push(entry);
+    if(log.length > 500) log = log.slice(log.length-500);
+    await window.storage.set(LOGIN_LOG_KEY, JSON.stringify(log), true);
+  }catch(e){ /* login tracking is best-effort, never blocks login */ }
 }
 
 async function tryAutoLogin(){
@@ -445,6 +552,7 @@ async function tryAutoLogin(){
       const session = JSON.parse(res.value);
       if(session && validMobile(session.mobile)){
         currentMobile = session.mobile;
+        isAdmin = !!session.isAdmin;
         await enterApp();
         return;
       }
@@ -458,6 +566,7 @@ async function enterApp(){
   document.getElementById('topbar').classList.remove('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('siteFooter').classList.remove('hidden');
+  document.getElementById('reportBtn').classList.toggle('hidden', !isAdmin);
   sfxCorrect();
   renderNav();
   await loadState();
@@ -470,10 +579,12 @@ function logout(){
   clearInterval(musicTimer);
   musicOn = false;
   currentMobile = null;
-  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:null,quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0};
+  isAdmin = false;
+  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:null,quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0,learnedScience:[],mathDone:[],matchWordsDone:[],speechDone:[]};
   document.getElementById('app').classList.add('hidden');
   document.getElementById('topbar').classList.add('hidden');
   document.getElementById('siteFooter').classList.add('hidden');
+  document.getElementById('reportBtn').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginForm').reset();
   document.getElementById('loginError').textContent = '';
@@ -702,6 +813,12 @@ const ENGLISH = {
   greetings:{label:'Greetings 👋', items:[['Hello!','👋'],['Good morning!','🌅'],['Good night!','🌙'],['How are you?','🙂'],['Thank you!','🙏'],['Please.','🤲'],['Goodbye!','👋'],['Nice to meet you!','🤝']]},
   opposites:{label:'Opposites ↔️', pairs:[['Hot','Cold','🔥','❄️'],['Big','Small','🐘','🐜'],['Up','Down','⬆️','⬇️'],['Happy','Sad','😃','😢'],['Day','Night','☀️','🌙'],['Fast','Slow','🐆','🐢'],['Open','Close','🔓','🔒'],['In','Out','📥','📤']]},
   sentences:{label:'Simple Sentences 💬', items:['I am happy.','The cat is small.','I like to play.','The sun is bright.','She has a red ball.','We go to school.','The dog can run.','Birds can fly.']},
+  synonyms:{label:'Synonyms 🔁', pairs:[['Happy','Glad','😃','😄'],['Big','Large','🐘','📦'],['Small','Tiny','🐜','🔹'],['Fast','Quick','🐆','⚡'],['Cold','Chilly','❄️','🧊'],['Sad','Unhappy','😢','☹️'],['Smart','Clever','🧠','💡'],['Pretty','Beautiful','🌸','🌼']]},
+  actionwords:{label:'Action Words 🏃', items:[['Run','🏃'],['Jump','🤸'],['Swim','🏊'],['Sing','🎤'],['Dance','💃'],['Read','📖'],['Write','✍️'],['Sleep','😴'],['Eat','🍽️'],['Draw','🎨'],['Climb','🧗'],['Laugh','😂']]},
+  matchwords:{label:'Match the Words 🧩', pairs:[
+    ['Cat','Meows','🐱'],['Dog','Barks','🐶'],['Cow','Moos','🐄'],['Duck','Quacks','🦆'],
+    ['Bird','Chirps','🐦'],['Lion','Roars','🦁'],['Snake','Hisses','🐍'],['Bee','Buzzes','🐝']
+  ]},
 };
 const FILL_BLANKS = [
   {sentence:'The sun is ___.', emoji:'☀️', options:['bright','cold','loud'], answer:'bright'},
@@ -714,9 +831,80 @@ const FILL_BLANKS = [
   {sentence:'Snow is ___.', emoji:'❄️', options:['cold','hot','soft'], answer:'cold'},
 ];
 
+/* ---- Science / Math / GK / Speech data ---- */
+const SCIENCE = {
+  body:{label:'Human Body 🧍', items:[
+    ['Heart','❤️','Your heart pumps blood all around your body.'],
+    ['Lungs','🫁','Your lungs help you breathe in and out.'],
+    ['Brain','🧠','Your brain helps you think, learn and remember.'],
+    ['Bones','🦴','Bones give your body its shape and help you stand.'],
+    ['Eyes','👀','Your eyes help you see the world around you.'],
+    ['Skin','🤚','Skin covers and protects your whole body.'],
+  ]},
+  plants:{label:'Plants 🌱', items:[
+    ['Roots','🌿','Roots hold the plant in the soil and drink water.'],
+    ['Leaves','🍃','Leaves use sunlight to make food for the plant.'],
+    ['Seeds','🌰','A tiny seed can grow into a big plant.'],
+    ['Flowers','🌸','Flowers turn into fruits and seeds.'],
+    ['Sunlight','☀️','Plants need sunlight, water and air to grow.'],
+  ]},
+  space:{label:'Space 🚀', items:[
+    ['Sun','☀️','The Sun is a giant star that gives us light and heat.'],
+    ['Moon','🌙','The Moon travels around the Earth every month.'],
+    ['Earth','🌍','Earth is the planet where we live.'],
+    ['Stars','⭐','Stars are giant balls of glowing gas far away.'],
+    ['Rocket','🚀','Rockets carry astronauts into space.'],
+  ]},
+  weather:{label:'Weather ⛅', items:[
+    ['Rain','🌧️','Rain falls from clouds when water droplets get heavy.'],
+    ['Wind','💨','Wind is moving air that we can feel but not see.'],
+    ['Snow','❄️','Snow is frozen water that falls in cold weather.'],
+    ['Rainbow','🌈','A rainbow appears when sunlight shines through raindrops.'],
+    ['Cloud','☁️','Clouds are made of tiny water droplets floating in the sky.'],
+  ]},
+};
+const MATH = {
+  addition:{label:'Addition ➕', ops:'+', problems: Array.from({length:8},()=>{
+    const a=Math.floor(Math.random()*8)+1, b=Math.floor(Math.random()*8)+1;
+    return {a,b,answer:a+b};
+  })},
+  subtraction:{label:'Subtraction ➖', ops:'-', problems: Array.from({length:8},()=>{
+    const a=Math.floor(Math.random()*10)+5, b=Math.floor(Math.random()*a);
+    return {a,b,answer:a-b};
+  })},
+  shapes:{label:'Shapes 🔺', shapes:[
+    ['Circle','⚪','A circle is round and has no corners.'],
+    ['Square','🟪','A square has 4 equal sides and 4 corners.'],
+    ['Triangle','🔺','A triangle has 3 sides and 3 corners.'],
+    ['Rectangle','▭','A rectangle has 4 sides, with opposite sides equal.'],
+    ['Star','⭐','A star shape has 5 pointed corners.'],
+    ['Heart','❤️','A heart shape has two curves meeting at a point.'],
+  ]},
+};
+const GK = [
+  ['Largest Ocean','🌊','The Pacific Ocean is the largest ocean on Earth.'],
+  ['Tallest Mountain','🏔️','Mount Everest is the tallest mountain in the world.'],
+  ['Fastest Land Animal','🐆','The cheetah is the fastest land animal.'],
+  ['Largest Animal','🐋','The blue whale is the largest animal on Earth.'],
+  ['National Bird of India','🦚','The peacock is the national bird of India.'],
+  ['Number of Continents','🗺️','There are 7 continents on Earth.'],
+  ['Colors of a Rainbow','🌈','A rainbow has 7 colors: red, orange, yellow, green, blue, indigo, violet.'],
+  ['Days in a Week','📅','There are 7 days in a week.'],
+  ['Largest Planet','🪐','Jupiter is the largest planet in our solar system.'],
+  ['Human Body Bones','🦴','An adult human body has 206 bones.'],
+];
+const SPEECH_WORDS = [
+  ['Apple','🍎'],['Elephant','🐘'],['Butterfly','🦋'],['Umbrella','☂️'],['Rainbow','🌈'],
+  ['Sunflower','🌻'],['Dinosaur','🦖'],['Bicycle','🚲'],['Strawberry','🍓'],['Penguin','🐧'],
+];
+
 const QUIZ_BANK = {
   alphabet: ALPHABET.map(([l,w,e])=>({q:`Which letter does ${w} start with?`, options: shuffle([l, randomLetterExcept(l), randomLetterExcept(l), randomLetterExcept(l)]), answer:l, emoji:e})),
   numbers: Array.from({length:10},(_,i)=>i+1).map(n=>({q:`How many ${'🍓'.repeat(n)}  are there?`, options: shuffle([String(n), String(n+1), String(Math.max(1,n-1)), String(n+2)]), answer:String(n)})),
+  gk: GK.map((g,i)=>{
+    const others = GK.filter((_,j)=>j!==i).map(x=>x[0]);
+    return {q:`${g[2]} What is this about?`, options: shuffle([g[0], ...shuffle(others).slice(0,3)]), answer:g[0], emoji:g[1]};
+  }),
 };
 function randomLetterExcept(l){
   let letters = ALPHABET.map(a=>a[0]).filter(x=>x!==l);
@@ -728,6 +916,7 @@ function shuffle(arr){ return arr.slice().sort(()=>Math.random()-0.5); }
 let currentView = 'home';
 function go(view){
   currentView = view;
+  if(view === 'report'){ reportLog = null; reportError = null; }
   sfxClick();
   renderNav();
   render();
@@ -745,6 +934,8 @@ function render(){
     vocabulary: renderVocabulary, draw: renderDraw, stories: renderStories, english: renderEnglish, habits: renderHabits, games: renderGames,
     quiz: renderQuiz, rewards: renderRewards, parent: renderParent,
     memory: renderMemoryGame, balloon: renderBalloonGame,
+    science: renderScience, math: renderMath, gk: renderGK, speech: renderSpeech,
+    report: renderReport,
   };
   app.innerHTML = `<div class="view">${(renderers[currentView]||renderHome)()}</div>`;
   afterRender();
@@ -800,6 +991,10 @@ function renderHome(){
     ${moduleCard('📝','Quiz Time','Test what you learned','quiz')}
     ${moduleCard('🏆','Rewards','Stars, coins & badges','rewards')}
     ${moduleCard('👪','Parent Zone','See your progress','parent')}
+    ${moduleCard('🔬','Science','Fun facts about our world','science')}
+    ${moduleCard('➕','Mathematics','Addition, subtraction & shapes','math')}
+    ${moduleCard('🌍','General Knowledge','Fun facts from around the world','gk')}
+    ${moduleCard('🎤','Repeat After Me','Practice your pronunciation','speech')}
   </div>
 
   <div class="section-head"><span class="emoji-badge">🌟</span><div><h2>Daily Challenge</h2><div class="sub">A little goal just for today</div></div></div>
@@ -1121,19 +1316,23 @@ function answerStory(opt, el){
 let englishTab = 'sightwords';
 function renderEnglish(){
   return `
-  <div class="section-head">${mascotHTML()}<div><h2>English Learning</h2><div class="sub">Sight words, opposites, sentences & more</div></div></div>
+  <div class="section-head">${mascotHTML()}<div><h2>English Learning</h2><div class="sub">Sight words, opposites, synonyms, action words & more</div></div></div>
   <div class="tabs">
     ${Object.keys(ENGLISH).map(k=>`<button class="tab-btn ${k===englishTab?'active':''}" onclick="setEnglishTab('${k}')">${ENGLISH[k].label}</button>`).join('')}
     <button class="tab-btn ${englishTab==='fillblanks'?'active':''}" onclick="setEnglishTab('fillblanks')">Fill in the Blank ✍️</button>
   </div>
-  ${englishTab==='fillblanks' ? renderFillBlanks() : englishTab==='opposites' ? renderOpposites() : renderEnglishWordList()}
+  ${englishTab==='fillblanks' ? renderFillBlanks()
+    : englishTab==='opposites' ? renderPairs('opposites','↔️')
+    : englishTab==='synonyms' ? renderPairs('synonyms','=')
+    : englishTab==='matchwords' ? renderMatchWords()
+    : renderEnglishWordList()}
   `;
 }
-function setEnglishTab(k){ sfxClick(); englishTab = k; render(); }
+function setEnglishTab(k){ sfxClick(); englishTab = k; if(k==='matchwords') resetMatchWords(); render(); }
 function renderEnglishWordList(){
   const cat = ENGLISH[englishTab];
   const items = cat.items;
-  const isPairText = Array.isArray(items[0]); // greetings have [text, emoji]
+  const isPairText = Array.isArray(items[0]); // greetings/action words have [text, emoji]
   return `<div class="grid grid-4">
     ${items.map(it=>{
       const text = isPairText ? it[0] : it;
@@ -1146,17 +1345,70 @@ function renderEnglishWordList(){
     }).join('')}
   </div>`;
 }
-function renderOpposites(){
+function renderPairs(key, symbol){
   return `<div class="grid grid-4">
-    ${ENGLISH.opposites.pairs.map(([a,b,ea,eb])=>`
+    ${ENGLISH[key].pairs.map(([a,b,ea,eb])=>`
       <div class="tile" style="padding:18px 10px;">
         <div style="display:flex;justify-content:space-around;align-items:center;">
           <button class="icon-btn" style="width:auto;height:auto;padding:8px 10px;border-radius:14px;" onclick="speak('${a}')">${ea} ${a}</button>
-          <span style="font-weight:800;color:var(--ink-soft);">↔️</span>
+          <span style="font-weight:800;color:var(--ink-soft);">${symbol}</span>
           <button class="icon-btn" style="width:auto;height:auto;padding:8px 10px;border-radius:14px;" onclick="speak('${b}')">${eb} ${b}</button>
         </div>
       </div>`).join('')}
   </div>`;
+}
+
+/* ---- Match the Words ---- */
+let matchWordsState = null;
+function resetMatchWords(){
+  const pairs = ENGLISH.matchwords.pairs;
+  const left = pairs.map((p,i)=>({id:'l'+i, text:p[0], pairId:i}));
+  const right = shuffle(pairs.map((p,i)=>({id:'r'+i, text:p[1], pairId:i})));
+  matchWordsState = {left, right, selectedLeft:null, matched:[]};
+}
+function renderMatchWords(){
+  if(!matchWordsState) resetMatchWords();
+  const st = matchWordsState;
+  return `
+  <p class="sub" style="margin-bottom:14px;">Tap a word on the left, then tap its matching word on the right!</p>
+  <div class="grid grid-4" style="grid-template-columns:1fr 1fr;max-width:560px;margin:0 auto;">
+    <div class="grid" style="gap:10px;">
+      ${st.left.map(l=>`<div class="tile ${st.selectedLeft===l.id?'selected':''} ${st.matched.includes(l.pairId)?'matched':''}" onclick="selectMatchWord('${l.id}', ${l.pairId}, true)">
+        <div class="word" style="font-size:1rem;">${l.text}</div>
+      </div>`).join('')}
+    </div>
+    <div class="grid" style="gap:10px;">
+      ${st.right.map(r=>`<div class="tile ${st.matched.includes(r.pairId)?'matched':''}" onclick="selectMatchWord('${r.id}', ${r.pairId}, false)">
+        <div class="word" style="font-size:1rem;">${r.text}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  ${st.matched.length===st.left.length?'<p style="text-align:center;font-weight:800;color:var(--leaf);margin-top:16px;">🎉 All matched! Great job!</p>':''}
+  `;
+}
+function selectMatchWord(id, pairId, isLeft){
+  const st = matchWordsState;
+  if(st.matched.includes(pairId) && isLeft) return;
+  if(isLeft){
+    sfxClick();
+    st.selectedLeft = id;
+    st.selectedLeftPair = pairId;
+    render();
+    return;
+  }
+  if(st.selectedLeft === null) return;
+  if(st.matched.includes(pairId)) return;
+  if(st.selectedLeftPair === pairId){
+    sfxCorrect();
+    st.matched.push(pairId);
+    if(!state.matchWordsDone.includes(pairId)){ state.matchWordsDone.push(pairId); addStars(1); }
+    if(st.matched.length === st.left.length) celebrate('You matched every word! 🧩', 2);
+  } else {
+    sfxWrong();
+  }
+  st.selectedLeft = null;
+  st.selectedLeftPair = null;
+  render();
 }
 function renderFillBlanks(){
   const done = state.fillBlanksDone||[];
@@ -1201,6 +1453,177 @@ function renderHabits(){
       </div>`).join('')}
   </div>
   `;
+}
+
+/* ---- Science ---- */
+let scienceTab = 'body';
+function renderScience(){
+  const cat = SCIENCE[scienceTab];
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Science</h2><div class="sub">Fun facts about our world</div></div></div>
+  <div class="tabs">
+    ${Object.keys(SCIENCE).map(k=>`<button class="tab-btn ${k===scienceTab?'active':''}" onclick="setScienceTab('${k}')">${SCIENCE[k].label}</button>`).join('')}
+  </div>
+  <div class="grid grid-4">
+    ${cat.items.map(([t,e,fact])=>{
+      const key = scienceTab+':'+t;
+      return `<div class="mod-card ${state.learnedScience.includes(key)?'learned':''}" tabindex="0" onclick="learnScience('${key}','${t}','${fact.replace(/'/g,"")}')" style="cursor:pointer;">
+        <span class="ic">${e}</span><h3>${t}</h3><p>${fact}</p>
+        <div class="tile-speaker" style="margin-top:8px;">🔊 Listen</div>
+      </div>`;
+    }).join('')}
+  </div>
+  `;
+}
+function setScienceTab(k){ sfxClick(); scienceTab = k; render(); }
+function learnScience(key,t,fact){
+  sfxClick(); speak(`${t}. ${fact}`);
+  if(!state.learnedScience.includes(key)){
+    state.learnedScience.push(key);
+    celebrate(`You learned about ${t}!`, 1);
+    render();
+  }
+}
+
+/* ---- Mathematics ---- */
+let mathTab = 'addition';
+function renderMath(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Mathematics</h2><div class="sub">Addition, subtraction & shapes</div></div></div>
+  <div class="tabs">
+    ${Object.keys(MATH).map(k=>`<button class="tab-btn ${k===mathTab?'active':''}" onclick="setMathTab('${k}')">${MATH[k].label}</button>`).join('')}
+  </div>
+  ${mathTab==='shapes' ? renderMathShapes() : renderMathProblems()}
+  `;
+}
+function setMathTab(k){ sfxClick(); mathTab = k; render(); }
+function renderMathProblems(){
+  const cat = MATH[mathTab];
+  return `<div class="grid grid-4">
+    ${cat.problems.map((p,i)=>{
+      const key = mathTab+':'+i+':'+p.a+':'+p.b;
+      const done = state.mathDone.includes(key);
+      const wrongOpts = shuffle([p.answer+1, Math.max(0,p.answer-1), p.answer+2]).slice(0,3);
+      const opts = shuffle([p.answer, ...wrongOpts]);
+      return `<div class="panel" style="text-align:center;">
+        <h3 style="margin-top:0;">${p.a} ${cat.ops} ${p.b} = ?</h3>
+        <div class="grid grid-4" id="math-${i}">
+          ${opts.map(o=>`<button class="quiz-option" style="font-size:1.1rem;padding:10px;" onclick="answerMath('${key}',${o},${p.answer},this,${i})" ${done?'disabled':''}>${o}</button>`).join('')}
+        </div>
+        ${done?'<div style="margin-top:8px;font-weight:800;color:var(--leaf);">✅ Correct!</div>':''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function answerMath(key, opt, answer, el, i){
+  const correct = opt === answer;
+  document.querySelectorAll(`#math-${i} .quiz-option`).forEach(b=>{
+    if(+b.textContent === answer) b.classList.add('correct');
+    else if(b===el && !correct) b.classList.add('wrong');
+  });
+  if(correct){
+    sfxCorrect();
+    if(!state.mathDone.includes(key)){ state.mathDone.push(key); addStars(1); }
+  } else { sfxWrong(); }
+  setTimeout(render, 850);
+}
+function renderMathShapes(){
+  return `<div class="grid grid-4">
+    ${MATH.shapes.shapes.map(([t,e,fact])=>{
+      const key = 'shape:'+t;
+      return `<div class="mod-card ${state.learnedScience.includes(key)?'learned':''}" tabindex="0" onclick="learnScience('${key}','${t}','${fact.replace(/'/g,"")}')" style="cursor:pointer;">
+        <span class="ic">${e}</span><h3>${t}</h3><p>${fact}</p>
+        <div class="tile-speaker" style="margin-top:8px;">🔊 Listen</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ---- General Knowledge ---- */
+function renderGK(){
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>General Knowledge</h2><div class="sub">Fun facts from around the world</div></div></div>
+  <div class="grid grid-4">
+    ${GK.map(([t,e,fact])=>{
+      const key = 'gk:'+t;
+      return `<div class="mod-card ${state.learnedScience.includes(key)?'learned':''}" tabindex="0" onclick="learnScience('${key}','${t}','${fact.replace(/'/g,"")}')" style="cursor:pointer;">
+        <span class="ic">${e}</span><h3>${t}</h3><p>${fact}</p>
+        <div class="tile-speaker" style="margin-top:8px;">🔊 Listen</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div style="margin-top:18px;text-align:center;">
+    <button class="btn btn-primary" onclick="startQuiz('gk')">📝 Take the GK Quiz</button>
+  </div>
+  `;
+}
+
+/* ---- Repeat After Me (Speech Recognition) ---- */
+let speechIdx = 0;
+let speechListening = false;
+let speechResultMsg = '';
+function renderSpeech(){
+  const [word, emoji] = SPEECH_WORDS[speechIdx];
+  const supported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Repeat After Me</h2><div class="sub">Listen, then repeat the word out loud</div></div></div>
+  <div class="panel" style="max-width:480px;margin:0 auto;text-align:center;">
+    <div style="font-size:3.4rem;">${emoji}</div>
+    <h2 style="margin:8px 0;">${word}</h2>
+    <button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 5px 0 #2B9FBD;color:white;" onclick="speak('${word}')">🔊 Hear the word</button>
+    <div>
+      <button class="mic-btn ${speechListening?'listening':''}" onclick="startSpeechPractice('${word}')" aria-label="Tap to speak">🎤</button>
+    </div>
+    <div class="speech-result ${speechResultMsg.includes('✅')?'ok':speechResultMsg.includes('❌')?'no':''}">${speechResultMsg}</div>
+    ${!supported?'<p class="sub">Speech recognition is not supported on this device/browser. Try Chrome on Android or desktop.</p>':''}
+    <div style="display:flex;justify-content:center;gap:14px;margin-top:16px;">
+      <button class="icon-btn" onclick="stepSpeech(-1)" aria-label="Previous word">⬅️</button>
+      <button class="icon-btn" onclick="stepSpeech(1)" aria-label="Next word">➡️</button>
+    </div>
+  </div>
+  `;
+}
+function stepSpeech(dir){
+  sfxClick();
+  speechIdx = (speechIdx + dir + SPEECH_WORDS.length) % SPEECH_WORDS.length;
+  speechResultMsg = '';
+  render();
+}
+function startSpeechPractice(word){
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){ speechResultMsg = '❌ Speech recognition not supported here.'; render(); return; }
+  speak(word);
+  setTimeout(()=>{
+    try{
+      const rec = new Rec();
+      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      speechListening = true; speechResultMsg = 'Listening…'; render();
+      rec.onresult = (e)=>{
+        const said = (e.results[0][0].transcript||'').trim().toLowerCase();
+        const target = word.toLowerCase();
+        const correct = said === target || said.includes(target) || target.includes(said);
+        if(correct){
+          sfxCorrect();
+          speechResultMsg = '✅ Correct!';
+          const key = word;
+          if(!state.speechDone.includes(key)){ state.speechDone.push(key); addStars(1); }
+          celebrate(`Great pronunciation of "${word}"!`, 1);
+        } else {
+          sfxWrong();
+          speechResultMsg = `❌ Try Again (heard: "${said}")`;
+        }
+        speechListening = false;
+        render();
+      };
+      rec.onerror = ()=>{ speechListening = false; speechResultMsg = '❌ Try Again'; render(); };
+      rec.onend = ()=>{ speechListening = false; };
+      rec.start();
+    }catch(e){
+      speechListening = false;
+      speechResultMsg = '❌ Speech recognition failed to start.';
+      render();
+    }
+  }, 900);
 }
 
 function renderGames(){
@@ -1333,6 +1756,7 @@ function renderQuiz(){
     <div class="grid grid-3">
       <button class="mod-card" onclick="startQuiz('alphabet')"><span class="ic">🔤</span><h3>Alphabet Quiz</h3><p>Match the letter to the picture</p></button>
       <button class="mod-card" onclick="startQuiz('numbers')"><span class="ic">🔢</span><h3>Numbers Quiz</h3><p>Count and choose the right number</p></button>
+      <button class="mod-card" onclick="startQuiz('gk')"><span class="ic">🌍</span><h3>GK Quiz</h3><p>Test your general knowledge</p></button>
     </div>`;
   }
   if(quizState.idx >= quizState.bank.length){
@@ -1446,8 +1870,79 @@ function downloadReport(){
 }
 function resetProgress(){
   if(!confirm('Reset all learning progress? This cannot be undone.')) return;
-  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:new Date().toDateString(),quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0};
+  state = {stars:0,coins:0,learnedLetters:[],learnedNumbers:[],learnedVocab:[],streak:1,lastVisit:new Date().toDateString(),quizBest:{},gamesWon:0,storiesRead:[],fillBlanksDone:[],wordOfDayLearnedFor:null,wordsOfDayCount:0,learnedScience:[],mathDone:[],matchWordsDone:[],speechDone:[]};
   saveState(); renderTop(); render();
+}
+
+/* ---- Admin Report (only visible/reachable when isAdmin is true) ---- */
+let reportLog = null;
+let reportError = null;
+let reportLoading = false;
+function renderReport(){
+  if(!isAdmin){
+    return `<div class="panel" style="max-width:480px;margin:40px auto;text-align:center;">
+      <h2>🔒 Access Denied</h2><p class="sub">This page is only available to the admin account.</p>
+      <button class="btn btn-primary" onclick="go('home')" style="margin-top:12px;">Back to Home</button>
+    </div>`;
+  }
+  if(reportLog === null && !reportError){
+    if(!reportLoading) loadReportLog();
+    return `<div class="panel" style="text-align:center;max-width:480px;margin:40px auto;">${mascotHTML()}<p class="sub">Loading login report…</p></div>`;
+  }
+  if(reportError){
+    return `<div class="panel" style="text-align:center;max-width:480px;margin:40px auto;">
+      <h2>⚠️ Couldn't load the report</h2>
+      <p class="sub">${escapeHtml(reportError)}</p>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="reportLog=null;reportError=null;render();">🔄 Try Again</button>
+    </div>`;
+  }
+  const sorted = reportLog.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const uniqueUsers = new Set(reportLog.map(r=>r.mobile)).size;
+  return `
+  <div class="section-head">${mascotHTML()}<div><h2>Admin Report</h2><div class="sub">Login activity for all users</div></div></div>
+  <div class="grid grid-4">
+    <div class="stat-card"><div class="num">${uniqueUsers}</div><div class="lbl">Unique Users</div></div>
+    <div class="stat-card"><div class="num">${reportLog.length}</div><div class="lbl">Total Logins</div></div>
+  </div>
+  <div class="panel" style="margin-top:18px;">
+    <div class="report-table-wrap">
+      <table class="report-table">
+        <thead><tr><th>Name</th><th>Mobile</th><th>Login Date</th><th>Login Time</th></tr></thead>
+        <tbody>
+          ${sorted.length ? sorted.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.mobile)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.time)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-note">No logins recorded yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div style="margin-top:16px;text-align:center;">
+    <button class="btn btn-ghost" style="background:var(--sky);box-shadow:0 5px 0 #2B9FBD;color:white;" onclick="reportLog=null;reportError=null;render();">🔄 Refresh</button>
+  </div>
+  `;
+}
+async function loadReportLog(){
+  reportLoading = true;
+  try{
+    const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Timed out waiting for storage to respond.')), 8000));
+    const res = await Promise.race([window.storage.get(LOGIN_LOG_KEY, true), timeout]);
+    reportLog = (res && res.value) ? JSON.parse(res.value) : [];
+    reportError = null;
+  }catch(e){
+    const msg = (e && e.message) ? e.message : String(e);
+    if(/not found/i.test(msg)){
+      // no logins recorded yet — not a real error
+      reportLog = [];
+      reportError = null;
+    } else {
+      console.warn('Admin report load failed:', e);
+      reportLog = null;
+      reportError = msg;
+    }
+  }
+  reportLoading = false;
+  if(currentView === 'report') render();
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 /* ============== lifecycle ============== */
